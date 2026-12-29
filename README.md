@@ -79,6 +79,10 @@ The installer adds the theme. If it can't, it asks you to do this:
 2. Choose `~/.local/share/kde-expressive-apps/codium`, or `vscode` for VS Code. `Ctrl+H` shows hidden folders.
 3. Reopen the editor.
 
+### OpenCode
+
+Needs version 2. If the installer asks, pick any theme once with `/themes`, then run `./install.sh` again.
+
 ### Vim
 
 ```vim
