@@ -1,43 +1,162 @@
 # Add an app
 
-1. Copy `apps/zed` to `apps/my-app`. Keep just two regular, non-executable files,
-   `app.toml` and `template`. No central list needs editing.
-2. Set the name, your maintainer handle and `status = "community"`. In `detect`, list command names
-   or profile directories such as `config/my-app`. One match is enough. Use `close` for process names
-   if the app saves settings on exit. Give the observed reload behavior and a short manual activation step.
-3. Choose a separate theme under `config/` or `data/`, relative to the corresponding XDG root.
-   Set `format` to `json`, `toml` or `text`. Use matugen color expressions in `template`.
-   Copy the mode conditional in the VS Code example if needed. No scripts, hooks or commands.
-4. For `activation = "settings"`, give one `[[settings]]` per file. Use `json` for one literal key,
-   `nested` for a two-level JSON path, `ini` for a key or section.key, `include` for an include line,
-   or `toml` for general.import. See Heroic for `{folder}`. Use `activation = "manual"` without settings
-   if no safe method exists. New activation or reload methods belong in a separate shared-code review.
-5. List foreground and background role pairs in `contrast`, including muted text and selections.
-   Run `./check`. It renders all apps in both modes with four KDE Expressive palettes in a temporary home,
-   checks syntax and a minimum 4.5:1 ratio, and tests reversible settings edits.
-6. In a disposable profile, test installation, a wallpaper change while open, and removal after picking
-   another theme. Attach light and dark screenshots from the same wallpaper and note the app version.
-   Reviewers check the rendered files for app-specific behavior before marking a theme tested.
+You need two small text files. Most apps need no programming.
 
-Review the actual setting and destination in the app's documentation. Check that the selected file belongs
-to that app, that detection and process guards match it, and that the setting selects only a theme.
-Inspect both rendered modes for commands, includes, network access, external resources, executable
-extension fields and misleading contrast pairs. Check that the displayed instructions are safe.
-The automated checks limit formats, color declarations and setting keys. They cannot establish what an
-arbitrary app will do with a file. Changes to those limits need a separate shared-code review.
+This guide adds Dunst, a notification app, as an example. Replace `dunst` with your app.
 
-For apps that load themes as commands, `preset` selects a fixed directive from `presets.py`.
-The app ID, settings file and theme path must match. Review new selectors and full-line patterns
-in `colors_only.py` separately. Reject extra commands, separators, imports and arbitrary options.
-Add a hostile example to `test/test_templates.py` for each new format.
+## 1. Get the project
 
-## When a folder is enough
+Fork this project on GitHub, then download your fork:
 
-Use `activation = "manual"` and give the user one selection step for standalone JSON themes
-or plain color files ending in `.conf`, `.ini` or `.toml`. No Python changes are needed.
-Plain files accept blank lines, whole-line comments, sections such as `[palettes.kde]`, and
-one six-digit hex color per key, such as `frame_color = "#aabbcc"` or `foreground #aabbcc`.
-TOML must also parse as TOML. Bundled app formats keep their own restrictions.
+```sh
+git clone https://github.com/YOUR-NAME/kde-expressive-apps.git
+cd kde-expressive-apps
+```
 
-Reuse an existing settings method only for supported theme keys. A new automatic selector,
-executable format, or syntax beyond plain colors needs a separately reviewed preset or validator.
+## 2. Make a folder for your app
+
+```sh
+mkdir apps/dunst
+```
+
+## 3. Write the colors: `apps/dunst/template`
+
+Copy the color part of a theme that works in your app. Then replace each color with a wallpaper color:
+
+```ini
+[urgency_normal]
+background = "{{colors.surface.default.hex}}"
+foreground = "{{colors.on_surface.default.hex}}"
+```
+
+These are the most useful colors:
+
+| Use it for | Color | Text on top of it |
+|---|---|---|
+| Window background | `surface` | `on_surface` |
+| Panels and popups | `surface_container` | `on_surface` |
+| Accent, buttons | `primary` | `on_primary` |
+| Selected items | `secondary_container` | `on_secondary_container` |
+| Less important text | `on_surface_variant` | |
+| Errors | `error` | `on_error` |
+| Terminal colors | `color0` to `color15` | |
+
+`default` follows light and dark mode for you.
+
+## 4. Describe the app: `apps/dunst/app.toml`
+
+```toml
+name = "Dunst"
+status = "community"
+maintainer = "your GitHub name"
+detect = ["dunst", "config/dunst"]
+output = "config/dunst/dunstrc.d/90-kde-expressive.conf"
+format = "text"
+reload = "Restart Dunst"
+manual = "Restart Dunst."
+activation = "manual"
+contrast = [["on_surface", "surface"]]
+```
+
+| Line | What to write |
+|---|---|
+| `detect` | How to find the app: its command, or its settings folder. One match is enough |
+| `output` | Where the theme file goes. `config/` means `~/.config/` and `data/` means `~/.local/share/`. Put `kde-expressive` in the file name |
+| `format` | `json` or `toml` for those files. `text` for everything else |
+| `reload` | What makes new colors appear, such as `Automatic` or `Reopen` |
+| `manual` | One short step to turn the theme on by hand |
+| `activation` | `manual` if people turn the theme on themselves. To do it for them, see [below](#turn-the-theme-on-automatically) |
+| `contrast` | Every text color with the background behind it. This is how we check that people can read it |
+
+## 5. Check it
+
+Install [matugen](https://github.com/InioX/matugen), then run:
+
+```sh
+./check
+```
+
+It tries light and dark mode with several wallpapers. It does not touch your own settings.
+
+- **Your app shows a number and the end says `OK`:** it passed.
+- **It says something like `3.20:1`:** that text is too hard to read. Pick another color. You need at least 4.5.
+- **It says `expected only supported color declarations`:** see [What can go in a template](#what-can-go-in-a-template).
+
+## 6. Try it in the real app
+
+Use a test account or a spare profile if you can.
+
+1. Run `./install.sh` and turn your app on.
+2. Change the wallpaper. Do the colors change?
+3. Switch between light and dark. Can you read everything, including selected text and errors?
+4. Turn your app off. Does the old look come back?
+
+## 7. Send it
+
+Commit your two files, push them to your fork and open a pull request. Please add:
+
+- one light and one dark screenshot, with the same wallpaper
+- the version of the app you used
+
+New apps start as `community`. They become `tested` after a reviewer has looked at the theme in the real app.
+
+---
+
+## What can go in a template
+
+Only colors. No commands, scripts or links, because these files end up on other people's computers.
+
+| File type | What works |
+|---|---|
+| `.conf`, `.ini`, `.toml` with `activation = "manual"` | Sections, comments, and one color per line, such as `frame = "#aabbcc"` |
+| `.json` | A normal JSON theme |
+| Anything else | Needs a small change to our code. Open an issue and we will help |
+
+To use a different color in light mode, write:
+
+```text
+<* if {{is_dark_mode}} *>{{colors.surface_container.default.hex}}<* else *>{{colors.surface.default.hex}}<* endif *>
+```
+
+## Turn the theme on automatically
+
+If one setting in the app picks the theme, we can change it for people and put it back later.
+Use `activation = "settings"` and add this to the end of `app.toml`:
+
+```toml
+[[settings]]
+method = "json"
+file = "config/zed/settings.json"
+key = "theme"
+value = "KDE Expressive"
+```
+
+This works for these kinds of settings:
+
+| The setting looks like | `method` | Example to copy |
+|---|---|---|
+| `"theme": "name"` in a JSON settings file | `json` | `apps/zed` |
+| `color_theme = name` in a `.conf` file | `ini` | `apps/btop` |
+| `include kde-expressive.conf` | `include` | `apps/kitty` |
+
+If the app saves its settings when it closes, add `close = ["process-name"]`. People are then asked to close it first.
+
+Does your app need something else? Use `activation = "manual"` for now and open an issue.
+
+---
+
+## For reviewers
+
+`./check` cannot know what every app does with a file. Before merging, also check that:
+
+1. The folder has only `app.toml` and `template`, and neither is executable.
+2. The files and settings really belong to that app, and the setting only picks a theme.
+3. The finished theme has no commands, includes, links or extension code, in light and dark.
+4. `contrast` lists the real text and background pairs, including muted and selected text.
+5. The instructions shown to people are safe.
+
+Changes to the Python files need their own review:
+
+- `presets.py` holds the fixed line that turns a theme on in apps such as Neovim and tmux.
+- `colors_only.py` lists exactly which lines a theme may contain. Keep it strict.
+- Each new format needs a harmful example in `test/test_templates.py` that must be rejected.

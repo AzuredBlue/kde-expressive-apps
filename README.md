@@ -1,96 +1,142 @@
 # KDE Expressive Apps
 
-Give other apps the colors of your KDE wallpaper. Each app is optional and starts off.
+Your wallpaper colors, in more of your apps.
+
+Change your wallpaper and your terminal, editor and other apps change color with it.
+You choose which apps. Turning one off brings its old look back.
+
+This is an add-on for [KDE Expressive](https://github.com/AzuredBlue/kde-expressive).
 
 ## Install
 
-First install [KDE Expressive](https://github.com/AzuredBlue/kde-expressive) and make sure it has written
-`~/.local/share/kde-expressive/matugen.json`. This companion uses Python 3.11 or newer,
-matugen (tested with 4.2.0) and your systemd user session.
+**You need:** KDE Expressive already set up, Python 3.11 or newer, and
+[matugen](https://github.com/InioX/matugen) (tested with 4.2.0).
 
-Keep this folder where it can stay and run `./install.sh`. Use the arrows to move, Space to choose apps,
-and Enter to install. Esc cancels. Run the installer again to change your choices or after moving the folder.
+1. Download this project into a folder you will keep:
 
-The menu shows apps found by command or profile folder. **Tested** means the theme has been viewed
-in a running app. **Community** means it has passed the automated checks and is awaiting that review.
-A dash marks an unavailable choice. An existing theme file we didn't create stays yours.
+   ```sh
+   git clone https://github.com/AzuredBlue/kde-expressive-apps.git
+   cd kde-expressive-apps
+   ```
 
-| Apps | When the colors change |
+2. Open the menu:
+
+   ```sh
+   ./install.sh
+   ```
+
+3. Move with the **arrow keys**, press **Space** to pick apps, then **Enter** to install.
+
+That is all. From now on, the colors follow your wallpaper.
+
+The menu only shows apps it finds on your computer. **Tested** means someone has looked at the theme in the
+real app. **Community** means it passes our checks, but needs more testing in the real app.
+
+## Apps
+
+Some apps change color right away. Others need a small step.
+
+| App | To see new colors |
 |---|---|
-| Zed, kitty, Alacritty, Zellij | Automatically |
-| Ghostty, WezTerm, foot, Neovim, Helix, Yazi, Zathura | Reopen the app |
-| rofi, fuzzel | Next launch |
-| tmux | Next server start, or source the generated file in the existing server |
-| cava | Press `c` or reopen |
-| btop, Prism Launcher, micro, OpenCode, Heroic | Reopen the app |
-| VS Code and VSCodium | Register once as described below, then reload the window or reopen |
-| fzf | Log out and back in once, then run fzf again |
-| Kisetsu | While running, via its settings API |
-| tana | After closing, at next launch |
-| T3 Code | Select KDE Expressive once in theme settings. Live reload is unverified |
+| Alacritty, kitty, Zed, Zellij | Nothing to do |
+| Kisetsu | Nothing to do while it is running |
+| btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
+| fuzzel, rofi | Open it again |
+| tana | Close it, then open it again |
+| cava | Press `c`, or reopen it |
+| tmux | Restart the tmux server |
+| fzf | Log out and back in once. After that, just run it again |
+| T3 Code | Pick **KDE Expressive** once in its theme settings |
+| VS Code, VSCodium | Do the [one-time setup](#vs-code-and-vscodium), then reopen the app |
 
-Close apps marked **Close first** before turning them on or off. If a settings file is ambiguous or cannot
-be edited safely, the installer skips the app and prints the manual step.
+If the menu says **Close first**, close that app and run `./install.sh` again.
 
-- **VS Code and VSCodium** need one approval in the editor. Run **Developer: Install Extension from Location**
-  in the command palette and select the folder containing the printed `package.json`.
-  The installer sets the color theme in your default profile. It leaves extension registration to the editor.
-  Remove the local extension in the editor if it still appears after uninstalling.
-- **fzf** uses a private `environment.d` file. For shells that don't inherit the systemd user environment,
-  run `export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/kde-expressive"`.
-  An existing custom environment variable is left alone.
-- **Kisetsu and tana** are community adapters tested with a fake API and temporary profiles.
-  Kisetsu reads and posts settings at `127.0.0.1:8085/api/settings`. tana updates the theme seed
-  in `user.json` and the existing boot cache. Only pending colors start a user service.
-  It waits for tana to exit or retries Kisetsu every five minutes and resumes after login. Choosing your own accent pauses tracking. Turn the option off and
-  back on to follow the wallpaper again. For removal, start Kisetsu and close tana first.
-- **Ghostty, foot and fuzzel** skip activation if the main config already defines
-  conflicting colors. Comment out those settings first if you want the wallpaper palette.
-- **Zellij** uses the terminal background for some overlays. Use a matching light or dark terminal
-  to keep them readable. **tmux** styles the status bar, borders and prompts. Your terminal controls
-  shell colors. **Zathura** changes document colors only when you have enabled recoloring.
-- **WezTerm** supports a new config or one ending in `return config`. The installer skips legacy
-  `~/.wezterm.lua`, `~/.tmux.conf`, Neovim's `init.vim` and Ghostty's alternative `config.ghostty`
-  to avoid adding a competing config. **Yazi** selects the same flavor in light and dark modes.
-- **Heroic** is community support. Only the changelog was visible during visual testing.
-- Obsidian needs a vault-specific destination and selection. Telegram requires importing a theme
-  into a signed-in profile. Neither is included.
-- Discord mods are omitted because the chat interface could not be verified without signing in.
-  bat requires a compiled syntax and theme cache. A separate theme file alone did not work.
+## Change your mind
 
-## Updates and removal
+- **Turn an app on or off:** run `./install.sh` again.
+- **Remove everything:** run `./uninstall.sh`, then delete the folder.
+- **Move the folder:** move it, then run `./install.sh` again.
 
-The installer sets the relevant theme key or include once. A systemd user path unit watches KDE Expressive's
-palette. On each change, `./kde-expressive-apps sync` updates selected themes and any enabled accent settings.
-Use `./kde-expressive-apps list` to see choices and conflicts.
+Your old settings come back when you turn an app off. If you picked another theme in the meantime, that stays.
 
-Turn a choice off or run `./uninstall.sh` to restore the previous setting. If you have picked another
-theme or edited a generated file, your changes stay. The installer records just the affected settings and
-file hashes under `~/.local/share/kde-expressive-apps/choices`. Keep that folder until removal finishes.
-After an interruption, repeat the installer or uninstaller to finish. XDG config and data locations are respected.
+Before turning off **Kisetsu**, start it. Before turning off **tana**, close it.
 
-## Your own templates
+## Something not working?
 
-For untested apps, use a standard matugen config at `~/.config/kde-expressive/config.toml`.
-These files and their outputs are yours to manage. Only use configs you trust, as matugen can run hooks.
+**The installer says a file is missing.** Update KDE Expressive and run its installer. Then try again.
 
-```toml
-[config]
+**An app has a dash instead of a checkbox.** Move to it to see why at the bottom of the menu. Usually the app is
+open, or you already have a theme file with the same name. We never replace your own files.
 
-[templates.example]
-input_path = "example.in"
-output_path = "example.txt"
-```
+**An app was skipped.** We could not change its settings safely. The installer prints the reason and how to
+turn the theme on yourself.
 
-Put `accent={{colors.primary.default.hex}}` in `example.in` next to that config. Run
-`./kde-expressive-apps sync` to try it. Material roles have `default`, `light` and `dark` values.
-Use `{{colors.color0.default.hex}}` through `{{colors.color15.default.hex}}` for the terminal palette.
-Base16, tonal palettes and custom colors such as red, yellow and purple are not provided.
+**Kisetsu or tana stopped following the wallpaper.** You picked your own color there, so we left it alone.
+To follow the wallpaper again, turn the app off in the menu, press Enter, then turn it on the same way.
 
-## Contribute
+**See what is on:** run `./kde-expressive-apps list`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to add an app. Run `./check` before submitting a change.
+## Notes for some apps
 
-BSD-2-Clause. The btop, Prism Launcher and Heroic templates adapt
-[InioX/matugen-themes](https://github.com/InioX/matugen-themes) under its
-[MIT license](LICENSE.matugen-themes).
+### VS Code and VSCodium
+
+The editor asks you to approve the theme once:
+
+1. Press `Ctrl+Shift+P`.
+2. Run **Developer: Install Extension from Location**.
+3. Choose the folder with the `package.json` that the installer printed.
+4. Reopen the editor.
+
+If the theme is still listed after you turn it off, remove it from the editor's extensions.
+
+### Terminals and terminal tools
+
+- **Ghostty, foot, fuzzel:** skipped if you already set your own colors. Comment those out first.
+- **WezTerm:** needs an empty config, or one that ends with `return config`.
+- **WezTerm, tmux, Neovim, Ghostty:** skipped if you use `~/.wezterm.lua`, `~/.tmux.conf`, `init.vim` or
+  `config.ghostty`.
+- **tmux:** colors the status bar, borders and messages. Your terminal controls the rest.
+- **Zellij:** use a dark terminal in dark mode and a light one in light mode, so its popups stay readable.
+- **Zathura:** pages only change color if you turned on recoloring in Zathura.
+- **fzf:** if it stays the same after you log in again, add this to your bash or zsh settings:
+
+  ```sh
+  export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/kde-expressive"
+  ```
+
+## Your app is not here?
+
+**Add it for everyone:** follow [CONTRIBUTING.md](CONTRIBUTING.md). Most of the time it takes two small text files.
+
+**Use it only on your computer:** make your own [matugen](https://github.com/InioX/matugen) template.
+
+1. Create `~/.config/kde-expressive/config.toml`:
+
+   ```toml
+   [config]
+
+   [templates.example]
+   input_path = "example.in"
+   output_path = "example.txt"
+   ```
+
+2. Next to it, create `example.in`:
+
+   ```text
+   accent={{colors.primary.default.hex}}
+   ```
+
+3. Run `./kde-expressive-apps sync`. Your colors are now in `example.txt`.
+
+It updates with your wallpaper from then on. Only use matugen configs you trust, because they can run commands.
+
+## How it works
+
+KDE Expressive saves your wallpaper colors in `~/.local/share/kde-expressive/matugen.json`. A small systemd
+service notices when that file changes and updates the apps you picked. It remembers what it changed in
+`~/.local/share/kde-expressive-apps/choices`, so do not delete that folder before you uninstall.
+
+## License
+
+BSD-2-Clause. The btop, Prism Launcher and Heroic templates are based on
+[InioX/matugen-themes](https://github.com/InioX/matugen-themes) ([MIT license](LICENSE.matugen-themes)).
