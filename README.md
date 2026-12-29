@@ -48,8 +48,10 @@ Some apps change color right away. Others need a small step.
 | qutebrowser | Do the [one-time setup](#qutebrowser), then run `:config-source` |
 | Vim | Do the [one-time setup](#vim), then reopen Vim |
 | Meld | Do the [one-time setup](#meld), then reopen Meld |
+| ghostwriter | Pick **kde-expressive** once under Settings → Theme, then reopen it |
+| television | Do the [one-time setup](#television), then open it again |
 | Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
-| fuzzel, rofi | Open it again |
+| Clipse, fuzzel, rofi | Open it again |
 | tana | Close it, then open it again |
 | cava | Press `c`, or reopen it |
 | tmux | Restart the tmux server |
@@ -132,6 +134,18 @@ Remove the line again if you turn qutebrowser off. Web pages keep their own colo
 
 Only the editor changes color. The sidebar keeps the light or dark look of Sublime Text.
 
+### television
+
+1. Open `~/.config/television/config.toml`. If you do not have that file, create it.
+2. Under `[ui]`, set the theme. Add the `[ui]` line if it is not there:
+
+   ```toml
+   [ui]
+   theme = "kde-expressive"
+   ```
+
+Put your old theme back if you turn television off.
+
 ### Terminals and terminal tools
 
 - **Ghostty, foot, fuzzel:** skipped if you already set your own colors. Comment those out first.
@@ -140,6 +154,7 @@ Only the editor changes color. The sidebar keeps the light or dark look of Subli
   `config.ghostty`.
 - **tmux:** colors the status bar, borders and messages. Your terminal controls the rest.
 - **Zellij:** use a dark terminal in dark mode and a light one in light mode, so its popups stay readable.
+- **Clipse, television:** use a dark terminal in dark mode and a light one in light mode, so all text stays readable.
 - **Dunst:** only shown if you have your own `~/.config/dunst/dunstrc`. Dunst ignores extra theme files without it.
 - **Zathura:** pages only change color if you turned on recoloring in Zathura.
 - **fzf:** if it stays the same after you log in again, add this to your bash or zsh settings:
@@ -182,5 +197,5 @@ service notices when that file changes and updates the apps you picked. It remem
 
 ## License
 
-BSD-2-Clause. The btop, Prism Launcher and Heroic templates are based on
+BSD-2-Clause. The btop, Prism Launcher, Heroic, ghostwriter, television and Clipse templates are based on
 [InioX/matugen-themes](https://github.com/InioX/matugen-themes) ([MIT license](LICENSE.matugen-themes)).

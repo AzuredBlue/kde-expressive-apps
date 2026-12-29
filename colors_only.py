@@ -105,6 +105,11 @@ def validate(output, result, manual=False):
 
 # Full lines only. These files double as app configuration or editor commands.
 LINES = {
+    'data/ghostwriter/themes/kde-expressive.json': (
+        rf'\{{|    "(?:light|dark)": \{{|(?:    )?\}},?|        "[a-z]+": "{HEX}",?'
+    ),
+    'television/themes/kde-expressive.toml': rf'[a-z_]+ = "{HEX}"',
+    'clipse/kde-expressive.json': rf'\{{|\}}|    "useCustom": true,|    "[A-Za-z]+": "{HEX}",?',
     'vim/colors/kde-expressive.vim': (
         r"set background=(?:light|dark)|highlight clear|let g:colors_name = 'kde-expressive'|"
         rf"highlight [A-Za-z]+ cterm=(NONE|underline) gui=\1 guifg=(?:{HEX}|NONE) guibg=(?:{HEX}|NONE)"

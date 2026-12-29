@@ -132,10 +132,10 @@ def read_app(folder):
         else:
             require((method == 'ini' and key in ('color_theme', 'General.ApplicationTheme')
                      and file.suffix in ('.conf', '.cfg')) or
-                    (method == 'json' and key in ('theme', 'colorscheme', 'color_scheme', 'workbench.colorTheme')
+                    (method == 'json' and key in ('theme', 'colorscheme', 'color_scheme', 'workbench.colorTheme', 'themeFile')
                      and file.name in ('settings.json', 'tui.json', 'config.json', 'Preferences.sublime-settings')), "expected a theme setting")
             require(value in ('KDE Expressive', 'KDEExpressive', 'kde-expressive', '"kde-expressive"', 'kde-expressive.css',
-                              'kde-expressive.sublime-color-scheme'),
+                              'kde-expressive.sublime-color-scheme', 'kde-expressive.json'),
                     "invalid theme name")
         seen.add(file)
     return app

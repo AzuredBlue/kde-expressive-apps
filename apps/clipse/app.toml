@@ -1,0 +1,28 @@
+name = "Clipse"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["clipse", "config/clipse"]
+output = "config/clipse/kde-expressive.json"
+format = "json"
+reload = "Reopen"
+manual = "In config.json, set themeFile to kde-expressive.json."
+activation = "settings"
+contrast = [
+  ["on_primary", "primary"],
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["color4", "surface"],
+  ["color3", "surface"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface_container_high"],
+]
+
+[[settings]]
+method = "json"
+file = "config/clipse/config.json"
+key = "themeFile"
+value = "kde-expressive.json"

@@ -1,0 +1,20 @@
+name = "ghostwriter"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["ghostwriter"]
+output = "data/ghostwriter/themes/kde-expressive.json"
+format = "json"
+reload = "Reopen"
+manual = "Open Settings > Theme and choose kde-expressive."
+activation = "manual"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["tertiary", "surface"],
+  ["color2", "surface"],
+  ["color4", "surface"],
+  ["error", "surface"],
+  ["on_surface", "secondary_container"],
+  ["surface", "primary"],
+]

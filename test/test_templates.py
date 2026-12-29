@@ -72,6 +72,7 @@ class Templates(unittest.TestCase):
             'wezterm': 'default_prog = ["sh"]',
             'cava': '[input]',
             'yazi': '[plugin]',
+            'television': 'source.command = "sh"',
             'heroic': '@import url(https://example.invalid);',
         }
         fixture = json.loads((catalog.HERE / 'test/palettes.json').read_text())
@@ -106,6 +107,9 @@ class Templates(unittest.TestCase):
             'config/qutebrowser/kde-expressive.colors': [
                 "config.source('other.py')", "c.colors.hints.fg = '#aabbcc'; import os", "c.editor.command = '#aabbcc'",
                 "c.hints.border = '1px solid url(x)'", "c.colors.hints.fg = f'#aabbcc'"],
+            'data/ghostwriter/themes/kde-expressive.json': ['    "script": {', '        "background": "url(x)",', '{"light": "x"}'],
+            'config/television/themes/kde-expressive.toml': ['[ui]', 'command = "sh"', 'match_fg = "#aabbcc" # x'],
+            'config/clipse/kde-expressive.json': ['    "useCustom": false,', '    "themeFile": "/tmp/x"', '    "TitleFore": "#aabbcc", "x": 1'],
             'vim/colors/kde-expressive.vim': ['source /tmp/x', "let g:colors_name = system('id')", 'set shell=sh',
                                               'highlight Normal cterm=NONE gui=underline guifg=NONE guibg=NONE',
                                               'highlight! link Normal Error'],
