@@ -1,0 +1,20 @@
+name = "Alacritty"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["alacritty", "config/alacritty"]
+output = "config/alacritty/kde-expressive.toml"
+format = "toml"
+reload = "Automatic"
+manual = "Add kde-expressive.toml to general.import in alacritty.toml."
+contrast = [
+  ["on_surface", "surface_container_high"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "toml"
+file = "config/alacritty/alacritty.toml"
+key = "general.import"
+value = "kde-expressive.toml"

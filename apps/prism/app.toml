@@ -1,0 +1,23 @@
+name = "Prism Launcher"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["prismlauncher", "data/PrismLauncher"]
+output = "data/PrismLauncher/themes/KDEExpressive/theme.json"
+format = "json"
+reload = "Reopen"
+manual = "Choose KDE Expressive in Settings → Appearance."
+contrast = [
+  ["on_surface", "surface_container"],
+  ["on_surface", "surface"],
+  ["on_primary", "primary"],
+  ["inverse_on_surface", "inverse_surface"],
+  ["on_surface", "surface_container_high"],
+]
+close = ["prismlauncher"]
+activation = "settings"
+
+[[settings]]
+method = "ini"
+file = "data/PrismLauncher/prismlauncher.cfg"
+key = "General.ApplicationTheme"
+value = "KDEExpressive"

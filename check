@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Check every app against real KDE Expressive palettes. Never install anything."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+home = tempfile.TemporaryDirectory()
+os.environ.update(HOME=home.name, XDG_CONFIG_HOME=home.name+'/config', XDG_DATA_HOME=home.name+'/data')
+from catalog import read_app, render, require
+
+
+def luminance(value):
+    rgb = [n / 255 for n in bytes.fromhex(value[1:])]
+    return sum(k * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055)**2.4)
+               for k, v in zip((.2126, .7152, .0722), rgb))
+
+
+def palettes():
+    fixture = json.loads((root / 'test/palettes.json').read_text())
+    for seed, modes in fixture['samples'].items():
+        colors = {role: {m: {'color': values[i]} for m, values in modes.items()}
+                  for i, role in enumerate(fixture['roles'])}
+        for mode in modes:
+            for variants in colors.values():
+                variants['default'] = variants[mode]
+            yield seed, mode, colors, json.dumps(dict(colors=colors, mode=mode, is_dark_mode=mode == 'dark', image=None))
+
+
+def check(folder):
+    app = read_app(folder)
+    require(app['output'] not in outputs, 'duplicate output')
+    outputs.add(app['output'])
+    minimum = 100
+    for seed, mode, colors, palette in palettes():
+        render(folder, app, palette)
+        for pair in app['contrast']:
+            low, high = sorted(luminance(colors[k][mode]['color']) for k in pair)
+            ratio = (high + .05) / (low + .05)
+            require(ratio >= 4.5, f"{seed} {mode} {pair} {ratio:.2f}:1")
+            minimum = min(minimum, ratio)
+    print(f"{folder.name}  {minimum:.2f}:1")
+
+
+outputs = set()
+errors = []
+for folder in sorted((root / 'apps').iterdir()):
+    try:
+        check(folder)
+    except Exception as error:
+        errors.append(f"{folder.name}: {error}")
+if errors:
+    sys.exit('\n'.join(errors))
+subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'test'], cwd=root, check=True)

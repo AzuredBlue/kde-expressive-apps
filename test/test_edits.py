@@ -1,0 +1,128 @@
+"""Regression cases for losing edits during removal or interruption."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import catalog
+import manage
+from settings import edit
+
+
+class Edits(unittest.TestCase):
+    def test_roundtrip(self):
+        for method, key, value, text in [
+            ('json', 'theme', 'KDE Expressive', '{\n// mine\n"theme": {"dark":"a", "light":"b"},\n}'),
+            ('json', 'theme', 'KDE Expressive', '{ /* theme */ "url":"https://example.org" }'),
+            ('nested', 'defaultSettings.customThemesPath', 'themes', '{"other": 1}'),
+            ('include', 'include', 'theme.conf', '# comment\r\nfont_size 12'),
+            ('ini', 'General.ApplicationTheme', 'KDEExpressive', '[General]\nApplicationTheme = dark ; hello\n[Other]\nx=1\n'),
+            ('ini', 'color_theme', '"kde-expressive"', '# theme\ncolor_theme = "old theme"\n'),
+            ('toml', 'general.import', 'theme.toml', '[general]\nimport = ["fonts"] # hello\n'),
+            ('toml', 'general.import', 'theme.toml', '[general]\nlive_config_reload = true\n'),
+        ]:
+            with self.subTest(method=method, text=text):
+                spec = dict(method=method, key=key, value=value)
+                new, undo = edit(text, spec)
+                self.assertNotEqual(text, new)
+                self.assertEqual(edit(new, spec, undo)[0], text)
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.folder = catalog.HERE / 'apps/zed'
+        self.app = catalog.read_app(self.folder)
+        self.file = self.root / 'zed/settings.json'
+        self.file.parent.mkdir()
+        self.enterContext(patch.dict(catalog.ROOTS, config=self.root, data=self.root/'data'))
+        self.enterContext(patch.object(catalog, 'CONFIG', self.root))
+        self.enterContext(patch.object(manage, 'running', return_value=False))
+        self.enterContext(patch.object(manage, 'JOURNALS', self.root / 'journal'))
+        self.enterContext(patch.object(manage, 'render', return_value='palette'))
+
+    def enable(self):
+        manage.update(self.folder, self.app, '', setup=True)
+
+    def disable(self):
+        manage.disable(self.folder, manage.load(self.folder))
+
+    def test_missing_and_later_edit(self):
+        self.enable()
+        self.disable()
+        self.assertFalse(self.file.exists())
+        self.enable()
+        self.file.write_text('{"other":1,"theme":"My choice"}')
+        manage.update(self.folder, self.app, '')
+        self.disable()
+        self.assertEqual(json.loads(self.file.read_text()), {'other': 1, 'theme': 'My choice'})
+
+    def test_new_key_followed_by_another(self):
+        self.enable()
+        self.file.write_text(self.file.read_text()[:-1] + ', "font": 15}')
+        self.disable()
+        self.assertEqual(json.loads(self.file.read_text()), {'font': 15})
+
+    def test_link_permissions_and_unrelated_change(self):
+        real = self.root / 'real'
+        real.write_text('{// keep\n"theme":"before", "font":12}')
+        real.chmod(0o640)
+        self.file.symlink_to(real)
+        self.enable()
+        real.write_text(real.read_text().replace('12', '14'))
+        self.disable()
+        self.assertTrue(self.file.is_symlink())
+        self.assertEqual(real.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(real.read_text(), '{// keep\n"theme":"before", "font":14}')
+
+    def test_interruption_after_settings(self):
+        write = manage.write
+
+        def interrupt(file, text, **kwargs):
+            if file == manage.journal(self.folder) and json.loads(text)['phase'] == 'active':
+                raise InterruptedError()
+            write(file, text, **kwargs)
+
+        with patch.object(manage, 'write', interrupt), self.assertRaises(InterruptedError):
+            self.enable()
+        self.assertTrue(self.file.exists())
+        self.enable()
+        self.disable()
+        self.assertFalse(self.file.exists())
+
+    def test_unsafe(self):
+        for name in ['config/../outside', '/tmp/shared', 'data//bad']:
+            with self.assertRaises(ValueError):
+                catalog.path(name)
+        self.file.write_text('{ "theme":')
+        with self.assertRaises(ValueError):
+            self.enable()
+        self.assertIsNone(manage.load(self.folder))
+
+    def test_all_methods_on_off_on(self):
+        for folder in (catalog.HERE / 'apps').iterdir():
+            with self.subTest(app=folder.name):
+                app = catalog.read_app(folder)
+                output = catalog.path(app['output'])
+                for _ in range(2):
+                    manage.update(folder, app, '', setup=True)
+                    self.assertTrue(output.exists())
+                    for spec in app.get('settings', []):
+                        self.assertTrue(catalog.path(spec['file']).exists())
+                    manage.disable(folder, manage.load(folder))
+                    self.assertFalse(output.exists())
+                    for spec in app.get('settings', []):
+                        self.assertFalse(catalog.path(spec['file']).exists())
+
+    def test_conflict_and_running(self):
+        with patch.object(manage, 'running', return_value=True), self.assertRaises(ValueError):
+            self.enable()
+        self.assertFalse(self.file.exists())
+        output = catalog.path(self.app['output'])
+        output.parent.mkdir()
+        output.write_text('private')
+        with self.assertRaises(ValueError):
+            self.enable()
+        self.assertEqual(output.read_text(), 'private')
+        self.assertFalse(self.file.exists())

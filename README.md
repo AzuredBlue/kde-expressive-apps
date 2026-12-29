@@ -1,0 +1,73 @@
+# KDE Expressive Apps
+
+Give other apps the colors of your KDE wallpaper. Each app is optional and starts off.
+
+## Install
+
+First install [KDE Expressive](https://github.com/AzuredBlue/kde-expressive) and make sure it has written
+`~/.local/share/kde-expressive/matugen.json`. This companion uses Python 3.11 or newer,
+matugen (tested with 4.2.0) and your systemd user session.
+
+Keep this folder where it can stay and run `./install.sh`. Use the arrows to move, Space to choose apps,
+and Enter to install. Esc cancels. Run the installer again to change your choices or after moving the folder.
+
+The menu shows apps found by command or profile folder. **Tested** means the theme has been viewed
+in a running app. **Community** means it has passed the automated checks and is awaiting that review.
+A dash marks an unavailable choice. An existing theme file we didn't create stays yours.
+
+| Apps | When the colors change |
+|---|---|
+| Zed, kitty, Alacritty | Automatically |
+| btop, Prism Launcher, micro, OpenCode, Heroic | Reopen the app |
+| VS Code and VSCodium | Register once as described below, then reload the window or reopen |
+| fzf | Log out and back in once, then run fzf again |
+
+Close apps marked **Close first** before turning them on or off. If a settings file is ambiguous or cannot
+be edited safely, the installer skips the app and prints the manual step.
+
+- **VS Code and VSCodium** need one approval in the editor. Run **Developer: Install Extension from Location**
+  in the command palette and select the folder containing the printed `package.json`.
+  The installer sets the color theme in your default profile. It leaves extension registration to the editor.
+  Remove the local extension in the editor if it still appears after uninstalling.
+- **fzf** uses a private `environment.d` file. For shells that don't inherit the systemd user environment,
+  run `export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/kde-expressive"`.
+  An existing custom environment variable is left alone.
+- Discord mods are omitted because the chat interface could not be verified without signing in.
+  bat requires a compiled syntax and theme cache. A separate theme file alone did not work.
+
+## Updates and removal
+
+The installer sets the relevant theme key or include once. A systemd user path unit watches KDE Expressive's
+palette. On each change, `./kde-expressive-apps sync` rewrites only the selected themes.
+Use `./kde-expressive-apps list` to see choices and conflicts.
+
+Turn a choice off or run `./uninstall.sh` to restore the previous setting. If you have picked another
+theme or edited a generated file, your changes stay. The installer records just the affected settings and
+file hashes under `~/.local/share/kde-expressive-apps/choices`. Keep that folder until removal finishes.
+After an interruption, repeat the installer or uninstaller to finish. XDG config and data locations are respected.
+
+## Your own templates
+
+For untested apps, use a standard matugen config at `~/.config/kde-expressive/config.toml`.
+These files and their outputs are yours to manage. Only use configs you trust, as matugen can run hooks.
+
+```toml
+[config]
+
+[templates.example]
+input_path = "example.in"
+output_path = "example.txt"
+```
+
+Put `accent={{colors.primary.default.hex}}` in `example.in` next to that config. Run
+`./kde-expressive-apps sync` to try it. Material roles have `default`, `light` and `dark` values.
+Use `{{colors.color0.default.hex}}` through `{{colors.color15.default.hex}}` for the terminal palette.
+Base16, tonal palettes and custom colors such as red, yellow and purple are not provided.
+
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to add an app. Run `./check` before submitting a change.
+
+BSD-2-Clause. The btop, Prism Launcher and Heroic templates adapt
+[InioX/matugen-themes](https://github.com/InioX/matugen-themes) under its
+[MIT license](LICENSE.matugen-themes).

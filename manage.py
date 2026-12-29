@@ -1,0 +1,168 @@
+"""One journal per app. Wallpaper updates never open the app's settings."""
+import hashlib
+import json
+import os
+import stat
+import tempfile
+from pathlib import Path
+
+from catalog import STATE, path, render, require, running
+from settings import edit
+
+JOURNALS = STATE / "choices"
+
+
+def read(file):
+    return file.read_bytes().decode() if file.exists() else ''
+
+
+def write(file, text, exclusive=False):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=file.parent, delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            if file.exists():
+                os.fchmod(handle.fileno(), stat.S_IMODE(file.stat().st_mode))
+            handle.write(text.encode())
+            handle.flush()
+            os.fsync(handle.fileno())
+            if exclusive:
+                os.link(temp, file)
+            else:
+                temp.replace(file)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def journal(folder):
+    return JOURNALS / (folder.name + '.json')
+
+
+def load(folder):
+    return json.loads(read(journal(folder)) or 'null')
+
+
+def conflict(output, state):
+    if output.is_symlink() or output.exists() and (not state or not output.is_file() or
+            digest(read(output)) not in (state.get('hash'), state.get('pending'))):
+        return f"Keeping your own file: {output}"
+    return ''
+
+
+def check_file(file):
+    if file.exists():
+        info = file.stat()
+        require(file.is_file() and info.st_uid == os.getuid() and info.st_nlink == 1 and
+                info.st_mode & 0o200, f"cannot safely edit {file}")
+
+
+def prepare(app, output):
+    changes = []
+    for spec in app.get('settings', []):
+        spec = dict(spec, value=spec['value'].replace('{folder}', str(output.parent)))
+        link = path(spec['file'], settings=True)
+        file = link.resolve(strict=link.is_symlink())
+        if spec['method'] == 'environment':
+            require(not file.exists() and os.getenv(spec['key']) in (None, '', str(output)), "keeping your custom environment variable")
+            require(not any(c in str(output) for c in '$"\\\n'), "unsupported environment path")
+            spec['value'] = '"' + str(output) + '"'
+        check_file(file)
+        before = read(file)
+        after, undo = edit(before, spec)
+        if before != after:
+            record = dict(spec=spec, target=str(file), undo=undo, existed=file.exists())
+            if not before.strip():
+                record['blank'] = before
+            changes.append((record, before, after))
+    return changes
+
+
+def restore(state):
+    changes = []
+    for record in state['edits']:
+        spec = record['spec']
+        file = path(spec['file'], settings=True).resolve()
+        require(str(file) == record['target'], f"settings symlink changed: {file}")
+        if not file.exists():
+            continue
+        check_file(file)
+        before = read(file)
+        after, _ = edit(before, spec, record['undo'])
+        if before == after:
+            continue
+        if spec['method'] in ('json', 'nested') and after.strip() == '{}' and 'blank' in record:
+            after = record['blank']
+        changes.append((file, before, after, record['existed']))
+    for file, before, after, existed in changes:
+        require(read(file) == before, f"{file} changed during removal")
+        if not existed and not after.strip():
+            file.unlink()
+        else:
+            write(file, after)
+
+
+def disable(folder, state):
+    if state['edits']:
+        require(not running(state), "close the app first, then retry")
+    state['phase'] = 'removing'
+    write(journal(folder), json.dumps(state))
+    restore(state)
+    output = path(state['output'])
+    if warning := conflict(output, state):
+        print(warning)
+    else:
+        output.unlink(missing_ok=True)
+    for name in state['directories']:
+        try:
+            path(name).rmdir()
+        except OSError:
+            pass  # the app added files of its own
+    journal(folder).unlink()
+
+
+def update(folder, app, palette, setup=False):
+    state = load(folder)
+    if state and state['phase'] != 'active':
+        require(setup, "interrupted change, rerun install.sh")
+        disable(folder, state)
+        state = None
+    if not state and not setup:
+        return
+    output = path(app['output'])
+    require(not state or state['output'] == app['output'], "disable the old theme first")
+    if problem := conflict(output, state):
+        raise ValueError(problem)
+    theme = render(folder, app, palette)
+    changes = []
+    if not state:
+        require(not running(app), "close the app and rerun install.sh")
+        changes = prepare(app, output)
+        directories = set()
+        for name in [app['output'], *(entry[0]['spec']['file'] for entry in changes)]:
+            parent = Path(name).parent
+            while len(parent.parts) > 1 and not path(str(parent), settings=True).exists():
+                directories.add(str(parent))
+                parent = parent.parent
+        state = dict(phase='enabling', output=app['output'], directories=sorted(directories, reverse=True),
+                     close=app.get('close', []), edits=[change[0] for change in changes])
+    if state.get('hash') == digest(theme) and output.exists() and not state.get('pending'):
+        return
+    # Journal before replacing either file. Both hashes are ours if interrupted mid-rename.
+    state['pending'] = digest(theme)
+    write(journal(folder), json.dumps(state))
+    if problem := conflict(output, state):
+        raise ValueError(problem)
+    write(output, theme, exclusive=state['phase'] == 'enabling' or not output.exists())
+    for record, before, after in changes:
+        file = Path(record['target'])
+        check_file(file)
+        require(path(record['spec']['file'], settings=True).resolve() == file and read(file) == before,
+                f"{file} changed during installation")
+        write(file, after, exclusive=not record['existed'])
+    state['hash'] = state.pop('pending')
+    state['phase'] = 'active'
+    write(journal(folder), json.dumps(state))

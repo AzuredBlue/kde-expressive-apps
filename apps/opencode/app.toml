@@ -1,0 +1,21 @@
+name = "OpenCode"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["opencode", "config/opencode"]
+output = "config/opencode/themes/kde-expressive.json"
+format = "json"
+reload = "Reopen"
+manual = "Choose kde-expressive with /theme."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface_container_high"],
+  ["color4", "surface_container_high"],
+]
+close = ["opencode"]
+activation = "settings"
+
+[[settings]]
+method = "json"
+file = "config/opencode/tui.json"
+key = "theme"
+value = "kde-expressive"

@@ -1,0 +1,26 @@
+name = "VS Code"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["code", "config/Code"]
+output = "data/kde-expressive-apps/vscode/package.json"
+format = "json"
+reload = "Reopen"
+manual = "Once per profile, use Developer: Install Extension from Location on the folder containing package.json."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface_container"],
+  ["color2", "surface_container_low"],
+  ["color3", "surface_container_low"],
+  ["color4", "surface_container_low"],
+  ["color5", "surface_container_low"],
+  ["color6", "surface_container_low"],
+]
+activation = "settings"
+register = true
+
+[[settings]]
+method = "json"
+file = "config/Code/User/settings.json"
+key = "workbench.colorTheme"
+value = "KDE Expressive"

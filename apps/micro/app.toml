@@ -1,0 +1,27 @@
+name = "micro"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["micro", "config/micro"]
+output = "config/micro/colorschemes/kde-expressive.micro"
+format = "text"
+reload = "Reopen"
+manual = "Press Ctrl+E and enter set colorscheme kde-expressive."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface_container"],
+  ["color2", "surface_container_low"],
+  ["color3", "surface_container_low"],
+  ["color4", "surface_container_low"],
+  ["color5", "surface_container_low"],
+  ["color6", "surface_container_low"],
+  ["on_primary", "primary"],
+]
+close = ["micro"]
+activation = "settings"
+
+[[settings]]
+method = "json"
+file = "config/micro/settings.json"
+key = "colorscheme"
+value = "kde-expressive"

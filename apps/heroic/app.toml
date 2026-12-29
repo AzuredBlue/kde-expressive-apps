@@ -1,0 +1,27 @@
+name = "Heroic"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["heroic", "config/heroic"]
+output = "config/heroic/themes/kde-expressive.css"
+format = "text"
+reload = "Reopen"
+manual = "Set Custom Themes Path to the theme folder and choose kde-expressive.css."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container_high"],
+]
+close = ["heroic", "electron:heroic-games-launcher"]
+activation = "settings"
+
+[[settings]]
+method = "nested"
+file = "config/heroic/config.json"
+key = "defaultSettings.customThemesPath"
+value = "{folder}"
+
+[[settings]]
+method = "json"
+file = "config/heroic/store/config.json"
+key = "theme"
+value = "kde-expressive.css"

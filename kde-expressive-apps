@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Watch KDE Expressive's palette and manage optional app themes."""
+import argparse
+import curses
+import fcntl
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from catalog import CONFIG, CUSTOM, HERE, PALETTE, STATE, detected, matugen, path, read_app, running
+from manage import JOURNALS, conflict, disable, load, read, update, write
+
+APPS = HERE / 'apps'
+NAME = 'kde-expressive-apps'
+UNITS = CONFIG / 'systemd/user'
+ERRORS = (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError, IndexError, AttributeError)
+
+
+def units(install):
+    def systemctl(*args):
+        subprocess.run(['systemctl', '--user', *args], check=True)
+
+    service = UNITS / f'{NAME}.service'
+    watch = UNITS / f'{NAME}.path'
+    marker = '# Installed by kde-expressive-apps\n'
+    for file in (service, watch):
+        if file.is_symlink() or file.exists() and not read(file).startswith(marker):
+            sys.exit(f"Keeping your own unit: {file}")
+    if install:
+        def escape(value):
+            return str(value).replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"')
+        write(service, marker + f"""[Unit]
+Description=Update KDE Expressive app themes
+
+[Service]
+Type=oneshot
+Environment="PATH={escape(os.environ['PATH'])}"
+ExecStart="{escape(HERE / NAME)}" sync
+""")
+        write(watch, marker + f"""[Unit]
+Description=Watch the KDE Expressive palette
+
+[Path]
+PathChanged={str(PALETTE).replace('%', '%%')}
+
+[Install]
+WantedBy=default.target
+""")
+        systemctl('daemon-reload')
+        systemctl('enable', '--now', watch.name)
+        systemctl('restart', watch.name)
+    else:
+        if watch.exists():
+            systemctl('disable', '--now', watch.name)
+        for file in (watch, service):
+            file.unlink(missing_ok=True)
+        systemctl('daemon-reload')
+
+
+def choices():
+    rows = []
+    for folder in sorted(APPS.iterdir()):
+        try:
+            app = read_app(folder)
+            state = load(folder)
+            if not state and not detected(app):
+                continue
+            warning = conflict(path(app['output']), state)
+            if not warning and running(app):
+                warning = "Close first. " + app['manual']
+            if state and state['phase'] != 'active':
+                warning = 'Interrupted change. Enter to retry.'
+            detail = warning or (app['manual'] if app.get('register') or app['activation'] == 'manual' else app['reload'])
+            rows.append((folder, app, bool(state and state['phase'] != 'removing'), detail, bool(warning and not state)))
+        except ERRORS as error:
+            print(f"{folder.name}: {error}", file=sys.stderr)
+    return rows
+
+
+def menu(screen, rows):
+    curses.curs_set(0)
+    selected = {f for f, _, enabled, _, _ in rows if enabled}
+    at = top = 0
+    while True:
+        screen.erase()
+        height, width = screen.getmaxyx()
+        size = max(1, height - 6)
+        top = max(0, min(at, max(top, at - size + 1)))
+
+        def line(y, text, style=0):
+            if y < height - 1 and width > 2:
+                screen.addnstr(y, 0, text, width - 2, style)
+        line(0, 'KDE Expressive Apps', curses.A_BOLD)
+        for i, (folder, app, _, detail, blocked) in enumerate(rows[top:top+size], top):
+            mark = 'x' if folder in selected else '-' if blocked else ' '
+            if app.get('register') and detail == app['manual']:
+                detail = 'Register once, then reopen'
+            line(i-top+2, f"[{mark}] {app['name']:<18} {app['status']:<10} {detail}",
+                 curses.A_REVERSE if i == at else 0)
+        line(size+3, rows[at][3])
+        line(size+4, 'Up/Down: move    Space: toggle    Enter: install    Esc: cancel')
+        key = screen.getch()
+        if key in (27, ord('q')):
+            raise SystemExit("Cancelled.")
+        if key in (10, 13, curses.KEY_ENTER):
+            return selected
+        if key in (curses.KEY_UP, ord('k')):
+            at = (at - 1) % len(rows)
+        if key in (curses.KEY_DOWN, ord('j')):
+            at = (at + 1) % len(rows)
+        if key == 32 and not rows[at][-1]:
+            selected.symmetric_difference_update([rows[at][0]])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', nargs='?', choices=['install', 'uninstall', 'sync', 'list'], default='sync')
+    args = parser.parse_args()
+    action = args.action
+    if action in ('install', 'list'):
+        rows = choices()
+        if action == 'list':
+            for folder, app, enabled, detail, _ in rows:
+                print(f"[{'x' if enabled else ' '}] {app['name']} ({app['status']})  {detail}")
+            return
+        if not rows:
+            print("No supported apps detected. The watcher will still process your matugen config.")
+        if not PALETTE.is_file():
+            sys.exit(f"Run KDE Expressive first. Missing {PALETTE}")
+        selected = curses.wrapper(menu, rows) if rows else set()
+        units(True)
+    if action == 'uninstall':
+        units(False)
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / 'lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        enabled = {APPS / f.stem for f in JOURNALS.glob('*.json')}
+        if action == 'install':
+            # A broken or temporarily missing description isn't a request to remove the app.
+            selected |= enabled - {row[0] for row in rows}
+        else:
+            selected = enabled if action == 'sync' else set()
+        palette = PALETTE.read_text() if action != 'uninstall' else None
+        failed = False
+        for folder in sorted(enabled | selected):
+            try:
+                if folder not in selected:
+                    disable(folder, load(folder))
+                else:
+                    app = read_app(folder)
+                    update(folder, app, palette, setup=action == 'install')
+                    if action == 'install':
+                        note = app['manual'] if app.get('register') or app['activation'] == 'manual' else app['reload']
+                        print(f"{app['name']} • {note} • {path(app['output'])}")
+            except ERRORS as error:
+                failed = True
+                print(f"{folder.name}: {error}", file=sys.stderr)
+                if action == 'install' and folder.is_dir():
+                    try:
+                        print(read_app(folder)['manual'], file=sys.stderr)
+                    except ERRORS:
+                        pass
+        if action == 'uninstall' and not failed:
+            (STATE / 'lock').unlink(missing_ok=True)
+            for directory in (JOURNALS, STATE):
+                try:
+                    directory.rmdir()
+                except OSError:
+                    pass  # leave unrelated files alone
+        if palette and CUSTOM.is_file():
+            matugen(CUSTOM, palette)
+        if failed:
+            sys.exit("Some themes need attention. Retry after fixing the problems above.")
+
+
+if __name__ == '__main__':
+    main()

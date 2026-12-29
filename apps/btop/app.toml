@@ -1,0 +1,22 @@
+name = "btop"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["btop", "config/btop"]
+output = "config/btop/themes/kde-expressive.theme"
+format = "text"
+reload = "Reopen"
+manual = "Choose kde-expressive under Options → Color theme."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_primary", "primary"],
+  ["primary", "surface"],
+  ["on_surface_variant", "surface"],
+]
+close = ["btop"]
+activation = "settings"
+
+[[settings]]
+method = "ini"
+file = "config/btop/btop.conf"
+key = "color_theme"
+value = "\"kde-expressive\""

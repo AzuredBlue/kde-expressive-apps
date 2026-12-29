@@ -1,0 +1,20 @@
+# Add an app
+
+1. Copy `apps/zed` to `apps/my-app`. Keep just two regular, non-executable files,
+   `app.toml` and `template`. No central list needs editing.
+2. Set the name, your maintainer handle and `status = "community"`. In `detect`, list command names
+   or profile directories such as `config/my-app`. One match is enough. Use `close` for process names
+   if the app saves settings on exit. Give the observed reload behavior and a short manual activation step.
+3. Choose a separate theme under `config/` or `data/`, relative to the corresponding XDG root.
+   Set `format` to `json`, `toml` or `text`. Use matugen color expressions in `template`.
+   Copy the mode conditional in the VS Code example if needed. No scripts, hooks or commands.
+4. For `activation = "settings"`, give one `[[settings]]` per file. Use `json` for one literal key,
+   `nested` for a two-level JSON path, `ini` for a key or section.key, `include` for an include line,
+   or `toml` for general.import. See Heroic for `{folder}`. Use `activation = "manual"` without settings
+   if no safe method exists. New activation or reload methods belong in a separate shared-code review.
+5. List foreground and background role pairs in `contrast`, including muted text and selections.
+   Run `./check`. It renders all apps in both modes with four KDE Expressive palettes in a temporary home,
+   checks syntax and a minimum 4.5:1 ratio, and tests reversible settings edits.
+6. In a disposable profile, test installation, a wallpaper change while open, and removal after picking
+   another theme. Attach light and dark screenshots from the same wallpaper and note the app version.
+   Reviewers check the rendered files for app-specific behavior before marking a theme tested.

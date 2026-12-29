@@ -1,0 +1,21 @@
+name = "kitty"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["kitty", "config/kitty"]
+output = "config/kitty/kde-expressive.conf"
+format = "text"
+reload = "Automatic"
+manual = "Add include kde-expressive.conf at the end of kitty.conf."
+contrast = [
+  ["on_surface", "surface_container_high"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+  ["on_surface_variant", "surface_container_highest"],
+]
+activation = "settings"
+
+[[settings]]
+method = "include"
+file = "config/kitty/kitty.conf"
+key = "include"
+value = "kde-expressive.conf"

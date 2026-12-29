@@ -1,0 +1,19 @@
+name: Check app themes
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get matugen
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz -o matugen.tar.gz
+          echo 'a2e3b50e49ed6439999ba3c252ed04fabd98ee4e9d12e5e5dff2e66370569751  matugen.tar.gz' | sha256sum -c -
+          tar xzf matugen.tar.gz matugen
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: ./check

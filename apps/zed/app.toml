@@ -1,0 +1,25 @@
+name = "Zed"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["zed", "zeditor", "config/zed"]
+output = "config/zed/themes/kde-expressive.json"
+format = "json"
+reload = "Automatic"
+manual = "Choose KDE Expressive in the theme selector."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface_container"],
+  ["color2", "surface_container_low"],
+  ["color3", "surface_container_low"],
+  ["color4", "surface_container_low"],
+  ["color5", "surface_container_low"],
+  ["color6", "surface_container_low"],
+]
+activation = "settings"
+
+[[settings]]
+method = "json"
+file = "config/zed/settings.json"
+key = "theme"
+value = "KDE Expressive"
