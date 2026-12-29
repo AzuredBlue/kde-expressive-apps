@@ -6,13 +6,36 @@ output = "config/helix/themes/kde-expressive.toml"
 format = "toml"
 reload = "Reopen"
 manual = "Set theme to kde-expressive."
+decorative = ["outline"]
 contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
   ["secondary", "surface"],
   ["tertiary", "surface"],
-  ["on_surface_variant", "surface"],
-  ["on_surface", "surface"],
-  ["primary", "surface"],
+  ["error", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container"],
+  ["secondary", "surface_container"],
+  ["tertiary", "surface_container"],
+  ["error", "surface_container"],
+  ["color2", "surface_container"],
+  ["color3", "surface_container"],
+  ["color4", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface_container_high"],
+  ["secondary", "surface_container_high"],
+  ["on_surface", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
   ["on_primary", "primary"],
+  ["surface", "color2"],
+  ["surface", "color3"],
   ["on_secondary_container", "secondary_container"],
 ]
 activation = "settings"

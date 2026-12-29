@@ -142,7 +142,11 @@ LINES = {
         rf"highlight @?[A-Za-z]+ cterm=(?:NONE|bold|underline) gui=(?:NONE|bold|underline|undercurl) "
         rf"guifg=(?:{HEX}|NONE) guibg=(?:{HEX}|NONE)(?: guisp={HEX})?"
     ),
-    'helix/themes/kde-expressive.toml': rf'"[a-z.]+" = \{{ fg = "{HEX}", bg = "{HEX}" \}}',
+    'helix/themes/kde-expressive.toml': (
+        rf'"[a-z.-]+" = \{{ (?:fg = "{HEX}"|bg = "{HEX}"|fg = "{HEX}", bg = "{HEX}")'
+        rf'(?:, modifiers = \["(?:bold|italic|underlined)"\])? \}}|'
+        rf'"diagnostic\.[a-z]+" = \{{ underline = \{{ color = "{HEX}", style = "curl" \}} \}}'
+    ),
     'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
     'zellij/themes/kde-expressive.kdl': rf'themes \{{|    kde-expressive \{{|(?:    )?\}}|        (?:fg|bg|black|red|green|yellow|blue|magenta|cyan|white|orange) "{HEX}"',
     'cava/themes/kde-expressive': rf"\[color\]|gradient = 1|(?:foreground|background|gradient_color_[1-3]) = '{HEX}'",
