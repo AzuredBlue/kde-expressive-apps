@@ -133,7 +133,11 @@ LINES = {
         rf'"[a-z_]+": "{HEX}",?|\{{"scope": "[a-z., -]+", "foreground": "{HEX}"(?:, "background": "{HEX}")?\}},?'
     ),
     'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
-    'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
+    'yazi/flavors/kde-expressive.yazi/flavor.toml': (
+        r'\[(?:app|mgr|indicator|mode|tabs|status|which|confirm|spot|notify|pick|input|cmp|tasks|help|filetype)\]|'
+        rf'rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|'
+        rf'[a-z_]+ = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}'
+    ),
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',
     'foot/kde-expressive.ini': r'\[colors-(?:light|dark)\]|(?:foreground|background|selection-foreground|selection-background|(?:regular|bright)[0-7])=[a-fA-F0-9]{6}',
     'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|prompt|input|match|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',

@@ -7,11 +7,26 @@ format = "toml"
 reload = "Reopen"
 manual = "Choose kde-expressive for both flavors."
 contrast = [
-  ["on_surface_variant", "surface"],
   ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
   ["primary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface_container_high"],
+  ["on_surface", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
+  ["error", "surface_container_highest"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
+  ["surface", "color2"],
+  ["surface", "color3"],
+  ["on_error", "error"],
 ]
 activation = "settings"
 
