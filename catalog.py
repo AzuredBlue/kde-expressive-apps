@@ -112,8 +112,10 @@ def running(app):
 
 
 def matugen(config, palette):
-    subprocess.run(['matugen', 'json', '/dev/stdin', '--config', config, '--quiet', '--continue-on-error'],
-                   input=palette, text=True, timeout=15, check=True)
+    command = ['matugen', 'json', '/dev/stdin', '--config', config, '--quiet']
+    if config == CUSTOM:
+        command.append('--continue-on-error')  # one user config may have many templates
+    subprocess.run(command, input=palette, text=True, timeout=15, check=True)
 
 
 def render(folder, app, palette):
