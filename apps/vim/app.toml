@@ -1,0 +1,30 @@
+name = "Vim"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["vim"]
+output = "vim/colors/kde-expressive.vim"
+format = "text"
+reload = "Run :colorscheme kde-expressive again"
+manual = "Add these two lines to your vimrc: set termguicolors, and colorscheme kde-expressive."
+activation = "manual"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["secondary", "surface"],
+  ["tertiary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["color2", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container"],
+  ["secondary", "surface_container"],
+  ["tertiary", "surface_container"],
+  ["error", "surface_container"],
+  ["color3", "surface_container"],
+  ["color2", "surface_container"],
+  ["surface", "color3"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]

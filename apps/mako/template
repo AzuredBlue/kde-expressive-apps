@@ -1,0 +1,9 @@
+background-color={{colors.surface.default.hex}}
+text-color={{colors.on_surface.default.hex}}
+border-color={{colors.primary.default.hex}}
+progress-color=source {{colors.secondary_container.default.hex}}
+[urgency=critical]
+background-color={{colors.surface_container.default.hex}}
+text-color={{colors.on_surface.default.hex}}
+border-color={{colors.error.default.hex}}
+progress-color=source {{colors.secondary_container.default.hex}}

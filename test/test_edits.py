@@ -131,6 +131,9 @@ class Edits(unittest.TestCase):
 
     def test_existing_app_files(self):
         cases = {
+            'vim': ('.vim/vimrc', 'set number\nset termguicolors\ncolorscheme desert\n'),
+            'dunst': ('dunst/dunstrc', '[global]\n    width = 320\n[urgency_low]\n    background = "#222222"  # mine\n    timeout = 4\n'),
+            'mako': ('mako/config', '# mine\r\nwidth=360\r\nbackground-color=#223344\r\n\r\n[app-name=Calendar]\r\ntext-color=#ffffff\r\non-button-left=dismiss'),
             'obs': ('obs-studio/user.ini', '[General]\nFirstRun=false\n[Appearance]\nTheme=com.obsproject.Yami.Grey\nDensity=2\n'),
             'vesktop': ('vesktop/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
             'vencord': ('Vencord/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
@@ -145,8 +148,19 @@ class Edits(unittest.TestCase):
                     manage.update(folder, catalog.read_app(folder), '', setup=True)
                     if key == 'obs':
                         self.assertIn('Theme=org.kdeexpressive.Yami', file.read_text())
+                    if key == 'mako':  # after the general options, before the first section
+                        lines = file.read_text().splitlines()
+                        self.assertEqual(lines[4:6], [f"include={self.root / 'mako/kde-expressive.conf'}", '[app-name=Calendar]'])
                     manage.disable(folder, manage.load(folder))
                     self.assertEqual(file.read_bytes(), original.encode())
+
+    def test_dunst_needs_its_own_config(self):
+        # Dunst ignores ~/.config/dunst/dunstrc.d when it falls back to /etc/dunst/dunstrc.
+        app = catalog.read_app(catalog.HERE / 'apps/dunst')
+        (self.root / 'dunst/dunstrc.d').mkdir(parents=True)
+        self.assertFalse(catalog.detected(app))
+        (self.root / 'dunst/dunstrc').touch()
+        self.assertTrue(catalog.detected(app))
 
     def test_conflict_and_running(self):
         with patch.object(manage, 'running', return_value=True), self.assertRaises(ValueError):

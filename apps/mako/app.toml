@@ -1,0 +1,22 @@
+name = "mako"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["mako"]
+output = "config/mako/kde-expressive.conf"
+format = "text"
+reload = "Run makoctl reload"
+manual = "Include kde-expressive.conf with its full path, then run makoctl reload."
+activation = "settings"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface", "secondary_container"],
+  ["primary", "surface"],
+  ["error", "surface_container"],
+]
+
+[[settings]]
+method = "preset"
+file = "config/mako/config"
+key = "mako"
+value = "kde-expressive"

@@ -27,6 +27,11 @@ def require(ok, message):
 
 def path(name, settings=False):
     root, _, rest = name.partition('/')
+    if name in ('vim/colors', 'vim/colors/kde-expressive.vim'):
+        base = Path.home() / '.vim'
+        target = base / rest
+        require(target.resolve().is_relative_to(base.resolve()), 'Vim colors path escapes ~/.vim')
+        return target
     if name in ('t3/themes', 't3/themes/kde-expressive.json'):
         return Path.home() / '.t3/userdata' / rest
     require(root in ROOTS and re.fullmatch(r'[\w. +@/-]+', rest) and
@@ -70,6 +75,8 @@ def read_app(folder):
             Path(app['output']).parts[1] not in ('systemd', 'environment.d', 'autostart', 'applications', 'kde-expressive')
             and output.suffix not in ('.desktop', '.sh', '.py', '.service', '.path', '.js') and
             not output.is_relative_to(STATE / 'choices'), "expected a separate app theme")
+    if app['output'].startswith('vim/'):
+        require(folder.name == 'vim' and app['activation'] == 'manual', 'reserved Vim theme')
     if app['output'].startswith('t3/'):
         require(folder.name == 't3' and app['activation'] == 'manual', 'reserved T3 theme')
     template = (folder / 'template').read_text()
@@ -134,7 +141,7 @@ def read_app(folder):
 
 
 def detected(app):
-    return any(path(item).is_dir() if '/' in item else shutil.which(item) for item in app['detect'])
+    return any(path(item).exists() if '/' in item else shutil.which(item) for item in app['detect'])
 
 
 def processes(app):

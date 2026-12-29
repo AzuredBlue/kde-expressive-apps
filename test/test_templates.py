@@ -48,6 +48,9 @@ class Templates(unittest.TestCase):
 
     def test_non_color_directives(self):
         cases = {
+            'vim': 'highlight Normal cterm=NONE gui=NONE guifg=#ffffff guibg=#000000 | !echo unsafe',
+            'dunst': 'script = /tmp/unsafe',
+            'mako': 'on-button-left=exec unsafe',
             'obs': 'QWidget { background: url(file:///tmp/image); }',
             'vesktop': '@import url(https://example.invalid);',
             'vencord': 'body { background: url(file:///tmp/image); }',
@@ -80,10 +83,23 @@ class Templates(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     catalog.render(folder, catalog.read_app(folder), palette)
 
+    def test_new_formats_stay_strict(self):
+        from colors_only import validate
+        for output, lines in {
+            'config/mako/kde-expressive.conf': ['include=~/other', 'text-color=#aabbccdd', '[mode=quiet]', 'icon-path=/tmp'],
+            'config/dunst/dunstrc.d/90-kde-expressive.conf': ['[global]', 'dmenu = "sh"', 'background = "#aabbcc" # x', '[play_sound]'],
+            'vim/colors/kde-expressive.vim': ['source /tmp/x', "let g:colors_name = system('id')", 'set shell=sh',
+                                              'highlight Normal cterm=NONE gui=underline guifg=NONE guibg=NONE',
+                                              'highlight! link Normal Error'],
+        }.items():
+            for line in lines:
+                with self.subTest(output=output, line=line), self.assertRaises(ValueError):
+                    validate(output, line, manual=output != 'config/mako/kde-expressive.conf')
+
     def test_manual_color_files(self):
         from colors_only import validate
         examples = {
-            'config/dunst/dunstrc.d/90-kde-expressive.conf': '# frame\n[global]\nframe_color = "#aabbcc"',
+            'config/example/90-kde-expressive.conf': '# frame\n[global]\nframe_color = "#aabbcc"',
             'config/starship/kde-expressive.toml': "[palettes.kde]\nprimary = '#aabbcc'",
             'config/example/kde-expressive.ini': '; palette\n\n[ui]\ntext #aabbcc',
         }

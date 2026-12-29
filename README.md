@@ -43,6 +43,9 @@ Some apps change color right away. Others need a small step.
 | Alacritty, kitty, Zed, Zellij | Nothing to do |
 | Kisetsu | Nothing to do while it is running |
 | btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OBS Studio, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
+| Dunst | Run `dunstctl reload` |
+| mako | Run `makoctl reload` |
+| Vim | Do the [one-time setup](#vim), then reopen Vim |
 | Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
 | fuzzel, rofi | Open it again |
 | tana | Close it, then open it again |
@@ -94,6 +97,17 @@ The editor asks you to approve the theme once:
 
 If the theme is still listed after you turn it off, remove it from the editor's extensions.
 
+### Vim
+
+Add these two lines to your `vimrc`:
+
+```vim
+set termguicolors
+colorscheme kde-expressive
+```
+
+If your `vimrc` is in `~/.config/vim`, put `set runtimepath^=~/.vim` above them. Remove the lines again if you turn Vim off.
+
 ### Terminals and terminal tools
 
 - **Ghostty, foot, fuzzel:** skipped if you already set your own colors. Comment those out first.
@@ -102,6 +116,7 @@ If the theme is still listed after you turn it off, remove it from the editor's 
   `config.ghostty`.
 - **tmux:** colors the status bar, borders and messages. Your terminal controls the rest.
 - **Zellij:** use a dark terminal in dark mode and a light one in light mode, so its popups stay readable.
+- **Dunst:** only shown if you have your own `~/.config/dunst/dunstrc`. Dunst ignores extra theme files without it.
 - **Zathura:** pages only change color if you turned on recoloring in Zathura.
 - **fzf:** if it stays the same after you log in again, add this to your bash or zsh settings:
 

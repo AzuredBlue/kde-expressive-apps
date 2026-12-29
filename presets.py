@@ -7,6 +7,7 @@ PRESETS = {
     'yazi': ('yazi/theme.toml', 'yazi/flavors/kde-expressive.yazi/flavor.toml', '', None),
     'wezterm': ('wezterm/wezterm.lua', 'wezterm/colors/kde-expressive.toml', 'config.color_scheme = "kde-expressive"', r'config\.color_scheme[ \t]*=[ \t]*"[^"]*"'),
     'ghostty': ('ghostty/config', 'ghostty/themes/kde-expressive', 'theme = kde-expressive', r'theme[ \t]*=[ \t]*[^#\r\n]*?'),
+    'mako': ('mako/config', 'mako/kde-expressive.conf', 'include={output}', None),
     'foot': ('foot/foot.ini', 'foot/kde-expressive.ini', 'include={output}', None),
     'fuzzel': ('fuzzel/fuzzel.ini', 'fuzzel/kde-expressive.ini', 'include={output}', None),
     'neovim': ('nvim/init.lua', 'nvim/colors/kde-expressive.vim', 'vim.cmd.colorscheme("kde-expressive")', None),
@@ -64,7 +65,7 @@ def edit_preset(text, key, output, undo):
         if not end:
             raise ValueError('unsupported WezTerm config, expected return config')
         pos = end.start()
-    if key in ('foot', 'fuzzel', 'helix'):
+    if key in ('foot', 'fuzzel', 'helix', 'mako'):
         section = re.search(r'(?m)^[ \t]*\[', text)
         if section:
             pos = section.start()

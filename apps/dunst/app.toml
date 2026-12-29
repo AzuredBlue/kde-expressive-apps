@@ -1,0 +1,17 @@
+name = "Dunst"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["config/dunst/dunstrc"]
+output = "config/dunst/dunstrc.d/90-kde-expressive.conf"
+format = "text"
+reload = "Run dunstctl reload"
+manual = "Run dunstctl reload."
+activation = "manual"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface"],
+  ["error", "surface_container"],
+]

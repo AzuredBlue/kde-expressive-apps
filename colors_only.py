@@ -105,6 +105,16 @@ def validate(output, result, manual=False):
 
 # Full lines only. These files double as app configuration or editor commands.
 LINES = {
+    'vim/colors/kde-expressive.vim': (
+        r"set background=(?:light|dark)|highlight clear|let g:colors_name = 'kde-expressive'|"
+        rf"highlight [A-Za-z]+ cterm=(NONE|underline) gui=\1 guifg=(?:{HEX}|NONE) guibg=(?:{HEX}|NONE)"
+    ),
+    'dunst/dunstrc.d/90-kde-expressive.conf': (
+        rf'\[urgency_(?:low|normal|critical)\]|(?:background|foreground|frame_color|highlight) = "{HEX}"'
+    ),
+    'mako/kde-expressive.conf': (
+        rf'\[urgency=critical\]|(?:(?:background|text|border)-color=|progress-color=source ){HEX}'
+    ),
     'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
     'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',
