@@ -129,6 +129,36 @@ class Edits(unittest.TestCase):
                     for spec in app.get('settings', []):
                         self.assertFalse(catalog.path(spec['file']).exists())
 
+    def test_existing_app_files(self):
+        cases = {
+            'obs': ('obs-studio/user.ini', '[General]\nFirstRun=false\n[Appearance]\nTheme=com.obsproject.Yami.Grey\nDensity=2\n'),
+            'fish': ('fish/config.fish', 'set -gx EDITOR vim\nstarship init fish | source\n'),
+            'vesktop': ('vesktop/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
+            'vencord': ('Vencord/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
+        }
+        for key, (name, original) in cases.items():
+            with self.subTest(key=key):
+                folder = catalog.HERE / 'apps' / key
+                file = self.root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(original.encode())
+                for _ in range(2):
+                    manage.update(folder, catalog.read_app(folder), '', setup=True)
+                    if key == 'obs':
+                        self.assertIn('Theme=org.kdeexpressive.Yami', file.read_text())
+                    manage.disable(folder, manage.load(folder))
+                    self.assertEqual(file.read_bytes(), original.encode())
+
+    def test_existing_eza_theme(self):
+        folder = catalog.HERE / 'apps/eza'
+        file = self.root / 'eza/theme.yml'
+        file.parent.mkdir()
+        original = b'date: {foreground: Blue}\n'
+        file.write_bytes(original)
+        with self.assertRaisesRegex(ValueError, 'Keeping your own file'):
+            manage.update(folder, catalog.read_app(folder), '', setup=True)
+        self.assertEqual(file.read_bytes(), original)
+
     def test_conflict_and_running(self):
         with patch.object(manage, 'running', return_value=True), self.assertRaises(ValueError):
             self.enable()

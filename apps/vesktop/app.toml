@@ -1,0 +1,26 @@
+name = "Vesktop"
+status = "community"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["vesktop", "config/vesktop"]
+output = "config/vesktop/themes/kde-expressive.theme.css"
+format = "text"
+reload = "Reload Discord"
+manual = "Enable KDE Expressive under Vencord → Themes → Local Themes."
+activation = "manual"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container"],
+  ["error", "surface_container"],
+  ["color3", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+]

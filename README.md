@@ -42,7 +42,10 @@ Some apps change color right away. Others need a small step.
 |---|---|
 | Alacritty, kitty, Zed, Zellij | Nothing to do |
 | Kisetsu | Nothing to do while it is running |
-| btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
+| btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OBS Studio, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
+| eza | Run eza again. An existing `theme.yml` stays yours |
+| fish | Run `fish_config theme choose kde-expressive` in the current shell |
+| Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
 | fuzzel, rofi | Open it again |
 | tana | Close it, then open it again |
 | cava | Press `c`, or reopen it |
@@ -50,6 +53,8 @@ Some apps change color right away. Others need a small step.
 | fzf | Log out and back in once. After that, just run it again |
 | T3 Code | Pick **KDE Expressive** once in its theme settings |
 | VS Code, VSCodium | Do the [one-time setup](#vs-code-and-vscodium), then reopen the app |
+
+Use fish and eza in a terminal that follows the same light or dark mode. The fish command lasts for one shell session.
 
 If the menu says **Close first**, close that app and run `./install.sh` again.
 

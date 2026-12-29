@@ -1,0 +1,36 @@
+name = "OBS Studio"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["obs", "config/obs-studio"]
+output = "config/obs-studio/themes/kde-expressive.ovt"
+format = "text"
+reload = "Reopen OBS Studio"
+manual = "In Settings → Appearance, choose Yami and the KDE Expressive style."
+activation = "settings"
+close = ["obs"]
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container"],
+  ["error", "surface_container"],
+  ["color3", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["on_surface", "secondary_container"],
+  ["on_surface", "error_container"],
+  ["on_surface", "tertiary_container"],
+]
+
+[[settings]]
+method = "ini"
+file = "config/obs-studio/user.ini"
+key = "Appearance.Theme"
+value = "org.kdeexpressive.Yami"

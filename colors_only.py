@@ -27,6 +27,35 @@ def plain_colors(result):
 
 
 def validate(output, result, manual=False):
+    if output == 'config/obs-studio/themes/kde-expressive.ovt':
+        header = ("@OBSThemeMeta {\n    name: 'KDE Expressive';\n    id: 'org\\.kdeexpressive\\.Yami';\n"
+                  "    extends: 'com\\.obsproject\\.Yami(?:\\.Light)?';\n    dark: '(?:true|false)';\n}\n@OBSThemeVars {\n")
+        keys = (
+            'grey4|grey5|bg_base|input_bg|input_bg_hover|input_bg_focus|grey2|grey3|grey6|grey7|'
+            'bg_window|button_bg|grey8|bg_preview|button_bg_hover|button_bg_down|button_bg_disabled|'
+            'text|text_light|text_inactive|palette_highlightedText|text_muted|text_disabled|primary|'
+            'primary_light|primary_dark|primary_darker|list_item_bg_hover|list_item_bg_selected|'
+            'tab_bg_down|primary_lighter|blue1|blue2|palette_link|palette_linkVisited|red1|red2|'
+            'red3|yellow1|yellow3|red6|yellow6'
+        )
+        if re.fullmatch(header + rf"(?:    --(?:{keys}): {HEX};\n)+}}\n\.text-bright \{{ color: {HEX}; \}}\n?", result):
+            return
+        raise ValueError("invalid OBS variant")
+    if output in ('config/vesktop/themes/kde-expressive.theme.css', 'config/Vencord/themes/kde-expressive.theme.css'):
+        header = '/**\n * @name KDE Expressive\n * @description Wallpaper colors for Discord.\n */\n.theme-dark, .theme-light {\n'
+        keys = (
+            'background-primary|background-base-lowest|background-base-low|chat-background-default|'
+            'bg-base-primary|background-secondary|background-base-lower|bg-base-secondary|'
+            'channeltextarea-background|input-background|background-tertiary|background-floating|'
+            'bg-base-tertiary|background-modifier-hover|background-modifier-selected|'
+            'background-mod-subtle|background-mod-strong|text-normal|text-default|header-primary|'
+            'interactive-active|interactive-hover|channels-default|text-muted|text-subtle|'
+            'header-secondary|interactive-normal|interactive-muted|input-placeholder-text|text-link|'
+            'text-brand|text-danger|text-feedback-critical|text-warning|text-feedback-warning'
+        )
+        if re.fullmatch(re.escape(header) + rf'(?:  --(?:{keys}): {HEX};\n)+}}\n?', result):
+            return
+        raise ValueError("invalid Discord theme")
     if pattern := LINES.get(output.removeprefix("config/")):
         if output.endswith(".toml"):
             tomllib.loads(result)
@@ -76,6 +105,17 @@ def validate(output, result, manual=False):
 
 # Full lines only. These files double as app configuration or editor commands.
 LINES = {
+    'fish/themes/kde-expressive.theme': (
+        r'fish_color_(?:normal|param|host|autosuggestion|comment|command|keyword|cwd|user|history_current|'
+        r'error|status|cwd_root|cancel|escape|operator|host_remote|redirection|option|end|quote) [a-fA-F0-9]{6}|'
+        r'fish_pager_color_(?:prefix|completion|description) [a-fA-F0-9]{6}|'
+        r'(?:fish_color_(?:selection|search_match)|fish_pager_color_(?:progress|selected_(?:prefix|completion|description))) '
+        r'[a-fA-F0-9]{6} --background=[a-fA-F0-9]{6}|fish_pager_color_selected_background --background=[a-fA-F0-9]{6}'
+    ),
+    'eza/theme.yml': (
+        r'(?:filekinds|perms|size|users|links|git|git_repo|file_type):|'
+        rf'(?:  )?[a-z_]+: \{{foreground: "{HEX}", is_dimmed: false\}}'
+    ),
     'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
     'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',

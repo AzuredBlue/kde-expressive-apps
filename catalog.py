@@ -78,7 +78,7 @@ def read_app(folder):
     require('{{' not in re.sub(r'{{(?:mode|is_dark_mode|colors\.\w+\.(?:light|dark|default)\.hex(?:_stripped)?)}}', '', template),
             "unsupported template expression")
     require(app['format'] == {'.json': 'json', '.toml': 'toml'}.get(output.suffix, 'text'), "wrong output format")
-    require(app['output'] == 'config/yazi/flavors/kde-expressive.yazi/flavor.toml' or
+    require(app['output'] in ('config/yazi/flavors/kde-expressive.yazi/flavor.toml', 'config/eza/theme.yml') or
             'kde-expressive' in output.name or output.name in ('theme.json', 'package.json'),
             "put kde-expressive in the name of the theme file")
     require(app['contrast'] and all(isinstance(pair, list) and len(pair) == 2 and
@@ -114,6 +114,10 @@ def read_app(folder):
             suffix, expected = ('.conf', 'include') if method == 'include' else ('.toml', 'general.import')
             require(key == expected and value == output.name == 'kde-expressive' + suffix
                     and file.suffix == suffix and file.parent == output.parent, "invalid color include")
+        elif method == 'ini' and key == 'Appearance.Theme':
+            require(folder.name == 'obs' and spec['file'] == 'config/obs-studio/user.ini' and
+                    app['output'] == 'config/obs-studio/themes/kde-expressive.ovt' and
+                    value == 'org.kdeexpressive.Yami', "invalid OBS theme")
         elif method == 'nested':
             require(key == 'defaultSettings.customThemesPath' and value == '{folder}' and output.suffix == '.css'
                     and file == CONFIG / 'heroic/config.json' and output.parent == file.parent / 'themes',
