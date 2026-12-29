@@ -4,7 +4,7 @@ maintainer = "KDE Expressive Apps contributors"
 detect = ["cava", "config/cava"]
 output = "config/cava/themes/kde-expressive"
 format = "text"
-reload = "Reopen"
+reload = "Press r, or reopen"
 manual = "Set theme to kde-expressive under color."
 contrast = [
   ["secondary", "surface"],

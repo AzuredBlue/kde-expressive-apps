@@ -2,6 +2,7 @@
 import accents
 import hashlib
 import json
+import live
 import os
 import stat
 import tempfile
@@ -186,6 +187,8 @@ def update(folder, app, palette, setup=False):
     write(journal(folder), json.dumps(state))
     if state.get('accent'):
         follow(folder, state, theme)
+    else:
+        live.reload(folder.name, output)
 
 
 def follow(folder, state, theme):

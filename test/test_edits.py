@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import catalog
+import live
 import manage
 from settings import edit
 
@@ -52,6 +53,7 @@ class Edits(unittest.TestCase):
         self.enterContext(patch.dict(catalog.ROOTS, config=self.root, data=self.root/'data'))
         self.enterContext(patch.object(catalog, 'CONFIG', self.root))
         self.enterContext(patch.object(catalog, 'processes', return_value=()))
+        self.enterContext(patch('live.reload'))  # never reach the apps on this computer
         self.enterContext(patch.object(manage, 'JOURNALS', self.root / 'journal'))
         self.enterContext(patch.object(manage, 'render', return_value='{"accent":"#112233"}'))
 
@@ -230,6 +232,13 @@ class Edits(unittest.TestCase):
             self.assertNotIn('theme_seed', data)
             manage.disable(folder, manage.load(folder))
             self.assertEqual(boot.read_text(), original)
+
+    def test_reload_only_after_a_change(self):
+        for text, count in (('one', 1), ('one', 1), ('two', 2)):
+            manage.render.return_value = text
+            manage.update(self.folder, self.app, '', setup=True)
+            self.assertEqual(live.reload.call_count, count)
+            self.assertEqual(catalog.path(self.app['output']).read_text(), text)
 
     def test_explicit_colors_are_kept(self):
         for key, text in [('foot', '[colors-dark]\nbackground=ff0000'),

@@ -4,7 +4,7 @@ maintainer = "KDE Expressive Apps contributors"
 detect = ["tmux", "config/tmux"]
 output = "config/tmux/kde-expressive.tmux"
 format = "text"
-reload = "Restart the tmux server"
+reload = "Automatic"
 manual = "Source kde-expressive.tmux in tmux.conf."
 contrast = [
   ["on_surface_variant", "surface"],

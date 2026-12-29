@@ -44,11 +44,10 @@ Some apps change color right away. Others need a small step.
 
 | App | To see new colors |
 |---|---|
-| Alacritty, kitty, Sublime Text, Zed, Zellij | Nothing to do |
+| Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, Zed, Zellij | Nothing to do |
 | Kisetsu | Nothing to do while it is running |
-| btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OBS Studio, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
+| btop, foot, Helix, Heroic, micro, OBS Studio, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
 | Dunst | Run `dunstctl reload` |
-| mako | Run `makoctl reload` |
 | qutebrowser | Do the [one-time setup](#qutebrowser), then run `:config-source` |
 | Vim | Do the [one-time setup](#vim), then reopen Vim |
 | Meld | Do the [one-time setup](#meld), then reopen Meld |
@@ -57,8 +56,7 @@ Some apps change color right away. Others need a small step.
 | Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
 | Clipse, fuzzel, rofi | Open it again |
 | tana | Close it, then open it again |
-| cava | Press `c`, or reopen it |
-| tmux | Restart the tmux server |
+| cava | Press `r`, or reopen it |
 | fzf | Log out and back in once. After that, just run it again |
 | T3 Code | Pick **KDE Expressive** once in its theme settings |
 | VS Code, VSCodium | Do the [one-time setup](#vs-code-and-vscodium), then reopen the app |

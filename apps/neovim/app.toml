@@ -4,7 +4,7 @@ maintainer = "KDE Expressive Apps contributors"
 detect = ["nvim", "config/nvim"]
 output = "config/nvim/colors/kde-expressive.vim"
 format = "text"
-reload = "Reopen"
+reload = "Automatic"
 manual = "Select colorscheme kde-expressive."
 contrast = [
   ["on_surface", "surface"],
