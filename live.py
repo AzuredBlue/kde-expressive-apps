@@ -1,11 +1,14 @@
 """Refresh open apps. These tables are fixed, app folders cannot add a signal or command."""
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+
+import colors_only
 
 PROC = Path('/proc')
 RUNTIME = Path(os.getenv('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}')
@@ -79,6 +82,19 @@ def reload(name, output):
             send(*SIGNALS[name])
         elif name in COMMANDS:
             run([[part.replace('{output}', str(output)) for part in COMMANDS[name]]])
+        elif name == "zathura":
+            # SourceConfig would also reset in-session settings such as recoloring.
+            targets = ['org.pwmt.zathura.PID-' + proc.name for proc in PROC.glob('[0-9]*')
+                       if matches(proc.name, 'zathura')]
+            if targets:
+                lines = output.read_text().splitlines()
+                pattern = colors_only.LINES['zathura/kde-expressive.zathurarc']
+                if len(lines) > 26 or not all(re.fullmatch(pattern, line) for line in lines):
+                    return
+                for line in lines:
+                    _, key, color = line.split()
+                    run([['busctl', '--user', '--auto-start=no', 'call', target, '/org/pwmt/zathura',
+                          'org.pwmt.zathura', 'ExecuteCommand', 's', f'set {key} {color}'] for target in targets])
         elif name == 'neovim':
             run([['nvim', '--server', str(socket), '--remote-expr', NEOVIM]
                  for socket in RUNTIME.glob('nvim.[0-9]*.[0-9]*')

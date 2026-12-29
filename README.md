@@ -26,9 +26,9 @@ When the wallpaper changes:
 
 | App | What you do |
 |---|---|
-| Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, Zed, Zellij | Nothing |
+| Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, Zathura, Zed, Zellij | Nothing |
 | Kisetsu | Nothing, if it is running |
-| btop, Clipse, foot, fuzzel, Helix, Heroic, micro, OBS Studio, Prism Launcher, rofi, tana, WezTerm, Yazi, Zathura | Reopen it |
+| btop, Clipse, foot, fuzzel, Helix, Heroic, micro, OBS Studio, Prism Launcher, rofi, tana, WezTerm, Yazi | Reopen it |
 | cava | Press `r` |
 | Dunst | Run `dunstctl reload` |
 | fzf | Nothing, after you log out and in once |
@@ -110,7 +110,7 @@ If the file is new, make `config.load_autoconfig()` its first line, or qutebrows
 - **Clipse, television, Zellij:** use a dark terminal in dark mode and a light one in light mode, or some text is hard to read.
 - **Dunst:** only listed if you have a `~/.config/dunst/dunstrc`.
 - **Sublime Text:** the sidebar keeps its own colors.
-- **Zathura:** pages change color only with recoloring on.
+- **Zathura:** needs the D-Bus `ExecuteCommand` method for live changes. Pages change color only with recoloring on.
 - **fzf:** if nothing changes after logging in again, add this to your bash or zsh settings:
 
   ```sh

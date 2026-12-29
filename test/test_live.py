@@ -63,6 +63,29 @@ class LiveTests(unittest.TestCase):
             live.send(PROGRAM, signal.SIGUSR2)  # nothing to read
             sent.assert_not_called()
 
+    def test_zathura_only_sends_colors_to_open_readers(self):
+        output = self.proc / 'colors'
+        output.write_text('set default-bg "#112233"\n')
+        with patch('live.run') as run, patch('live.matches', return_value=True) as matches:
+            live.reload('zathura', output)
+            run.assert_not_called()
+            for pid in ('41', '42'):
+                (self.proc / pid).mkdir()
+            live.reload('zathura', output)
+            commands = run.call_args.args[0]
+            self.assertEqual({cmd[4] for cmd in commands}, {'org.pwmt.zathura.PID-41', 'org.pwmt.zathura.PID-42'})
+            for cmd in commands:
+                self.assertIn('--auto-start=no', cmd)
+                self.assertEqual(cmd[-3:], ['ExecuteCommand', 's', 'set default-bg "#112233"'])
+            run.reset_mock()
+            matches.return_value = False
+            live.reload('zathura', output)
+            matches.return_value = True
+            for line in ('quit', 'set recolor false', 'set default-bg "#112233"; quit'):
+                output.write_text('set default-bg "#112233"\n' + line)
+                live.reload('zathura', output)
+            run.assert_not_called()
+
     def test_slow_or_missing_commands_do_not_block(self):
         start = time.monotonic()
         with patch.object(live, 'TIMEOUT', .1), patch.dict(live.COMMANDS, slow=['sleep', '20'], gone=['/no/such/app']):
