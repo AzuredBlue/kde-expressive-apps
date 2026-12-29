@@ -120,6 +120,9 @@ LINES = {
         r'<style-scheme id="kde-expressive" name="KDE Expressive" version="1\.0">|'
         rf'<style name="[a-z:-]+"(?: (?:foreground|background|line-background)="(?:{HEX}|#rgba\(128, 128, 128, 0\.\d\d\))")+(?: bold="true")?/>'
     ),
+    'qutebrowser/kde-expressive.colors': (
+        rf"c\.colors\.[a-z.]+ = '{HEX}'|c\.(?:hints|colors\.prompts)\.border = '1px solid {HEX}'"
+    ),
     'sublime-text/Packages/User/kde-expressive.sublime-color-scheme': (
         r'\{|\},?|\]|"name": "KDE Expressive",|"globals": \{|"rules": \[|'
         rf'"[a-z_]+": "{HEX}",?|\{{"scope": "[a-z., -]+", "foreground": "{HEX}"(?:, "background": "{HEX}")?\}},?'

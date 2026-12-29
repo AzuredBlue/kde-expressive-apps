@@ -45,6 +45,7 @@ Some apps change color right away. Others need a small step.
 | btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OBS Studio, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
 | Dunst | Run `dunstctl reload` |
 | mako | Run `makoctl reload` |
+| qutebrowser | Do the [one-time setup](#qutebrowser), then run `:config-source` |
 | Vim | Do the [one-time setup](#vim), then reopen Vim |
 | Meld | Do the [one-time setup](#meld), then reopen Meld |
 | Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
@@ -112,6 +113,20 @@ If your `vimrc` is in `~/.config/vim`, put `set runtimepath^=~/.vim` above them.
 ### Meld
 
 Open **Preferences** and choose **KDE Expressive** as the color scheme.
+
+### qutebrowser
+
+1. Open `~/.config/qutebrowser/config.py`. If you do not have that file, create it and make its first line
+   `config.load_autoconfig()`, so your current settings stay.
+2. Add this line at the end:
+
+   ```python
+   config.source('kde-expressive.colors')
+   ```
+
+3. Run `:config-source` in qutebrowser.
+
+Remove the line again if you turn qutebrowser off. Web pages keep their own colors.
 
 ### Sublime Text
 

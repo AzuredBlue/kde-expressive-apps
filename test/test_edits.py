@@ -136,6 +136,7 @@ class Edits(unittest.TestCase):
             'mako': ('mako/config', '# mine\r\nwidth=360\r\nbackground-color=#223344\r\n\r\n[app-name=Calendar]\r\ntext-color=#ffffff\r\non-button-left=dismiss'),
             'meld': ('data/gtksourceview-4/styles/mine.xml', '<style-scheme id="mine" name="Mine" version="1.0"/>\n'),
             'sublime-text': ('sublime-text/Packages/User/Preferences.sublime-settings', '// mine\n{\n\t"font_size": 11, // big\n\t"color_scheme": "Mariana.sublime-color-scheme",\n}\n'),
+            'qutebrowser': ('qutebrowser/config.py', "config.load_autoconfig()\nc.colors.hints.bg = 'white'\n"),
             'obs': ('obs-studio/user.ini', '[General]\nFirstRun=false\n[Appearance]\nTheme=com.obsproject.Yami.Grey\nDensity=2\n'),
             'vesktop': ('vesktop/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
             'vencord': ('Vencord/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),

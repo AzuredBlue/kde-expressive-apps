@@ -53,6 +53,7 @@ class Templates(unittest.TestCase):
             'mako': 'on-button-left=exec unsafe',
             'meld': '<!ENTITY x SYSTEM "file:///tmp/unsafe">',
             'sublime-text': '{"scope": "text", "font_style": "bold"}',
+            'qutebrowser': '__import__("os").system("id")',
             'obs': 'QWidget { background: url(file:///tmp/image); }',
             'vesktop': '@import url(https://example.invalid);',
             'vencord': 'body { background: url(file:///tmp/image); }',
@@ -102,6 +103,9 @@ class Templates(unittest.TestCase):
                 '<!DOCTYPE x SYSTEM "file:///tmp/x">', '<style name="text" background="#rgba(0, 0, 0, 1)"/>'],
             'config/sublime-text/Packages/User/kde-expressive.sublime-color-scheme': [
                 '"extends": "other",', '"background": "var(x)"', '{"scope": "a", "foreground": "#aabbcc"}, {"command": "exec"}'],
+            'config/qutebrowser/kde-expressive.colors': [
+                "config.source('other.py')", "c.colors.hints.fg = '#aabbcc'; import os", "c.editor.command = '#aabbcc'",
+                "c.hints.border = '1px solid url(x)'", "c.colors.hints.fg = f'#aabbcc'"],
             'vim/colors/kde-expressive.vim': ['source /tmp/x', "let g:colors_name = system('id')", 'set shell=sh',
                                               'highlight Normal cterm=NONE gui=underline guifg=NONE guibg=NONE',
                                               'highlight! link Normal Error'],
