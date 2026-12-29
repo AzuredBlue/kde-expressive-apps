@@ -1,6 +1,8 @@
 """Exercise the same validation used when installing and on wallpaper changes."""
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +19,17 @@ class Templates(unittest.TestCase):
             for part in ('background', 'foreground'):
                 self.assertEqual(colors['statusBar.noFolder' + part.capitalize()],
                                  colors['statusBar.' + part])
+
+    def test_new_app(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = shutil.copytree(catalog.HERE, Path(work) / 'project', ignore=shutil.ignore_patterns('.*'))
+            for suffix in ('conf', 'ini', 'toml', 'json'):
+                output = f'config/sample-{suffix}/kde-expressive.{suffix}'
+                command = [sys.executable, root / 'new-app', f'sample-{suffix}', output]
+                subprocess.run(command, check=True, capture_output=True)
+                folder = root / 'apps' / f'sample-{suffix}'
+                self.assertEqual(catalog.read_app(folder)['output'], output)
+                self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)  # keeps existing files
 
     def test_contrast_coverage(self):
         with tempfile.TemporaryDirectory() as work:

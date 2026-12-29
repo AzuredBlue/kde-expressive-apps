@@ -80,7 +80,7 @@ def read_app(folder):
     require(app['format'] == {'.json': 'json', '.toml': 'toml'}.get(output.suffix, 'text'), "wrong output format")
     require(app['output'] == 'config/yazi/flavors/kde-expressive.yazi/flavor.toml' or
             'kde-expressive' in output.name or output.name in ('theme.json', 'package.json'),
-            "use a dedicated theme filename")
+            "put kde-expressive in the name of the theme file")
     require(app['contrast'] and all(isinstance(pair, list) and len(pair) == 2 and
             all(re.fullmatch(r'\w+', role) for role in pair) for pair in app['contrast']), "invalid contrast pairs")
     used = set(re.findall(r'{{colors\.(\w+)\.', template))

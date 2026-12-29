@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Start a new app: ./new-app dunst config/dunst/dunstrc.d/90-kde-expressive.conf"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from catalog import HERE, read_app
+
+TEMPLATES = {
+    ".json": """{
+  "background": "{{colors.surface.default.hex}}",
+  "foreground": "{{colors.on_surface.default.hex}}"
+}
+""",
+    ".toml": """[colors]
+background = "{{colors.surface.default.hex}}"
+foreground = "{{colors.on_surface.default.hex}}"
+""",
+}
+TEMPLATES[".conf"] = TEMPLATES[".ini"] = TEMPLATES[".toml"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("app", help="short name in lowercase, usually the command, such as dunst")
+    parser.add_argument("theme", nargs="?", help="where the theme file goes. config/ means ~/.config/ and data/ means "
+                        "~/.local/share/. Default: config/APP/kde-expressive.conf")
+    args = parser.parse_args()
+    theme = args.theme or f"config/{args.app}/kde-expressive.conf"
+    kind = Path(theme).suffix
+    if not re.fullmatch("[a-z0-9][a-z0-9-]*", args.app):
+        sys.exit("Use lowercase letters, numbers and dashes for the app name, such as my-app.")
+    if kind not in TEMPLATES:
+        sys.exit(f"{Path(theme).name}: this kind of file needs a small change to our code. Open an issue and we will help.")
+    folder = HERE / "apps" / args.app
+    if folder.exists():
+        sys.exit(f"apps/{args.app} already exists.")
+    author = subprocess.run(["git", "config", "user.name"], cwd=HERE, capture_output=True, text=True).stdout.strip()
+    fields = {
+        "name": args.app.capitalize(), "status": "community", "maintainer": author or "your GitHub name",
+        "detect": [args.app, f"config/{args.app}"], "output": theme,
+        "format": {".json": "json", ".toml": "toml"}.get(kind, "text"),
+        "reload": "Reopen", "manual": "Choose kde-expressive in the app.", "activation": "manual",
+        "contrast": [["on_surface", "surface"]],
+    }
+    with tempfile.TemporaryDirectory() as work:
+        draft = Path(work) / args.app
+        try:
+            draft.mkdir()
+            (draft / "template").write_text(TEMPLATES[kind])
+            (draft / "app.toml").write_text("".join(
+                f"{key} = {json.dumps(value, ensure_ascii=False)}\n" for key, value in fields.items()))
+            read_app(draft)
+        except (ValueError, OSError) as error:
+            sys.exit(f"Could not start {args.app}: {error}")
+        folder.mkdir()
+        for file in draft.iterdir():
+            (folder / file.name).write_text(file.read_text())
+    print(f"""Created:
+  apps/{args.app}/template   the colors
+  apps/{args.app}/app.toml   what the app is and where the theme goes
+
+Next: edit both files, then run ./check""")
+
+
+if __name__ == "__main__":
+    main()

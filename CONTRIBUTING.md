@@ -13,13 +13,19 @@ git clone https://github.com/YOUR-NAME/kde-expressive-apps.git
 cd kde-expressive-apps
 ```
 
-## 2. Make a folder for your app
+## 2. Create the two files
+
+Give the name of your app and the place where its theme file goes:
 
 ```sh
-mkdir apps/dunst
+./new-app dunst config/dunst/dunstrc.d/90-kde-expressive.conf
 ```
 
-## 3. Write the colors: `apps/dunst/template`
+`config/` means `~/.config/` and `data/` means `~/.local/share/`. Put `kde-expressive` in the file name.
+
+You now have `apps/dunst/template` and `apps/dunst/app.toml`, already filled in. The next two steps make them fit your app.
+
+## 3. Choose the colors: `apps/dunst/template`
 
 Copy the color part of a theme that works in your app. Then replace each color with a wallpaper color:
 
@@ -44,6 +50,8 @@ These are the most useful colors:
 `default` follows light and dark mode for you.
 
 ## 4. Describe the app: `apps/dunst/app.toml`
+
+Most of this is already right. Check each line, above all `reload`, `manual` and `contrast`:
 
 ```toml
 name = "Dunst"
@@ -94,7 +102,7 @@ Use a test account or a spare profile if you can.
 
 ## 7. Send it
 
-Commit your two files, push them to your fork and open a pull request. Please add:
+Commit your two files, push them to your fork and open a pull request. GitHub shows a short form. It asks for:
 
 - one light and one dark screenshot, with the same wallpaper
 - the version of the app you used
