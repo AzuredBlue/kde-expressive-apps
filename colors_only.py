@@ -162,5 +162,5 @@ LINES = {
     ),
     'cava/themes/kde-expressive': rf"\[color\]|gradient = 1|(?:foreground|background|gradient_color_[1-3]) = '{HEX}'",
     'zathura/kde-expressive.zathurarc': rf'set (?:(?:default|statusbar|inputbar|completion|completion-highlight)-(?:fg|bg)|recolor-(?:dark|light)color) "{HEX}"',
-    'rofi/kde-expressive.rasi': rf'(?:\*|window|inputbar|num-filtered-rows, textbox-num-sep, num-rows|prompt|element (?:normal|alternate|selected)\.normal) \{{ background-color: {HEX}; text-color: {HEX}; \}}|entry \{{ background-color: {HEX}; text-color: {HEX}; placeholder-color: {HEX}; \}}',
+    'rofi/kde-expressive.rasi': rf'(?:\*|window|inputbar|num-filtered-rows, textbox-num-sep, num-rows, textbox-prompt-colon, case-indicator|prompt|textbox|button(?: selected)?|element (?:normal|alternate|selected)\.(?:normal|urgent|active)) \{{ background-color: {HEX}; text-color: {HEX}; \}}|entry \{{ background-color: {HEX}; text-color: {HEX}; placeholder-color: {HEX}; \}}|window, message, listview, sidebar \{{ border-color: {HEX}; \}}|scrollbar \{{ handle-color: {HEX}; \}}',
 }

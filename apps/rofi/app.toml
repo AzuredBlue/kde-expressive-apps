@@ -6,10 +6,15 @@ output = "config/rofi/kde-expressive.rasi"
 format = "text"
 reload = "Reopen"
 manual = "Import kde-expressive.rasi after the existing theme."
+decorative = ["outline"]
 contrast = [
   ["on_surface", "surface"],
   ["on_primary", "primary"], # prompt, entry, placeholder and result counter
   ["on_secondary_container", "secondary_container"],
+  ["error", "surface"], # urgent and active rows
+  ["on_error", "error"],
+  ["color4", "surface"],
+  ["surface", "color4"],
 ]
 activation = "settings"
 
