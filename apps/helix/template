@@ -3,7 +3,7 @@
 "ui.text.focus" = { fg = "{{colors.on_secondary_container.default.hex}}", bg = "{{colors.secondary_container.default.hex}}" }
 "ui.text.info" = { fg = "{{colors.on_surface.default.hex}}" }
 "ui.text.inactive" = { fg = "{{colors.on_surface_variant.default.hex}}" }
-"ui.text.directory" = { fg = "{{colors.primary.default.hex}}" }
+"ui.text.directory" = { fg = "{{colors.on_surface.default.hex}}" }
 "ui.statusline" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
 "ui.statusline.inactive" = { fg = "{{colors.on_surface_variant.default.hex}}", bg = "{{colors.surface_container.default.hex}}" }
 "ui.statusline.normal" = { fg = "{{colors.on_primary.default.hex}}", bg = "{{colors.primary.default.hex}}" }

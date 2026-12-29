@@ -37,6 +37,7 @@ contrast = [
   ["surface", "color2"],
   ["surface", "color3"],
   ["on_secondary_container", "secondary_container"],
+  ["on_surface", "secondary_container"], # folder name on the selected row
 ]
 activation = "settings"
 
