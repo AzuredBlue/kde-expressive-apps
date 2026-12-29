@@ -132,7 +132,7 @@ LINES = {
         r'\{|\},?|\]|"name": "KDE Expressive",|"globals": \{|"rules": \[|'
         rf'"[a-z_]+": "{HEX}",?|\{{"scope": "[a-z., -]+", "foreground": "{HEX}"(?:, "background": "{HEX}")?\}},?'
     ),
-    'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
+    'wezterm/colors/kde-expressive.toml': rf'\[colors(?:\.tab_bar(?:\.(?:active_tab|(?:inactive|new)_tab(?:_hover)?))?)?\]|(?:foreground|background|split|inactive_tab_edge|bg_color|fg_color|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
     'yazi/flavors/kde-expressive.yazi/flavor.toml': (
         r'\[(?:app|mgr|indicator|mode|tabs|status|which|confirm|spot|notify|pick|input|cmp|tasks|help|filetype)\]|'
         rf'rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|'

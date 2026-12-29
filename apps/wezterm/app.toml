@@ -6,10 +6,11 @@ output = "config/wezterm/colors/kde-expressive.toml"
 format = "toml"
 reload = "Reopen"
 manual = "Set color_scheme to kde-expressive in your Lua config."
-decorative = ["color0"]
+decorative = ["color0", "outline"]
 contrast = [
   ["on_surface", "surface"],
   ["on_primary", "primary"],
+  ["on_surface_variant", "surface_container"], # tab bar
   ["on_secondary_container", "secondary_container"],
   ["color1", "surface"],
   ["color2", "surface"],

@@ -6,5 +6,24 @@ cursor_fg = "{{colors.on_primary.default.hex}}"
 cursor_border = "{{colors.primary.default.hex}}"
 selection_fg = "{{colors.on_secondary_container.default.hex}}"
 selection_bg = "{{colors.secondary_container.default.hex}}"
+split = "{{colors.outline.default.hex}}"
 ansi = ["{{colors.color0.default.hex}}", "{{colors.color1.default.hex}}", "{{colors.color2.default.hex}}", "{{colors.color3.default.hex}}", "{{colors.color4.default.hex}}", "{{colors.color5.default.hex}}", "{{colors.color6.default.hex}}", "{{colors.color15.default.hex}}"]
 brights = ["{{colors.color8.default.hex}}", "{{colors.color9.default.hex}}", "{{colors.color10.default.hex}}", "{{colors.color11.default.hex}}", "{{colors.color12.default.hex}}", "{{colors.color13.default.hex}}", "{{colors.color14.default.hex}}", "{{colors.color15.default.hex}}"]
+[colors.tab_bar]
+background = "{{colors.surface_container.default.hex}}"
+inactive_tab_edge = "{{colors.outline.default.hex}}"
+[colors.tab_bar.active_tab]
+bg_color = "{{colors.primary.default.hex}}"
+fg_color = "{{colors.on_primary.default.hex}}"
+[colors.tab_bar.inactive_tab]
+bg_color = "{{colors.surface_container.default.hex}}"
+fg_color = "{{colors.on_surface_variant.default.hex}}"
+[colors.tab_bar.inactive_tab_hover]
+bg_color = "{{colors.secondary_container.default.hex}}"
+fg_color = "{{colors.on_secondary_container.default.hex}}"
+[colors.tab_bar.new_tab]
+bg_color = "{{colors.surface_container.default.hex}}"
+fg_color = "{{colors.on_surface_variant.default.hex}}"
+[colors.tab_bar.new_tab_hover]
+bg_color = "{{colors.secondary_container.default.hex}}"
+fg_color = "{{colors.on_secondary_container.default.hex}}"
