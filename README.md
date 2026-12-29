@@ -29,7 +29,7 @@ When the wallpaper changes:
 | Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, WezTerm, Zathura, Zed, Zellij | Nothing |
 | Kisetsu | Nothing, if it is running |
 | btop, Clipse, foot, Helix, Heroic, micro, OBS Studio, Prism Launcher, tana, Yazi | Reopen it |
-| fuzzel, rofi | Nothing. The next menu uses the new colors. |
+| fuzzel, rofi | Nothing, the next menu has the new colors |
 | cava | Press `r` |
 | Dunst | Run `dunstctl reload` |
 | fzf | Nothing, after you log out and in once |
@@ -107,11 +107,11 @@ If the file is new, make `config.load_autoconfig()` its first line, or qutebrows
 
 - **Ghostty, foot, fuzzel:** skipped if you set your own colors. Comment those out first.
 - **Ghostty, Neovim, tmux, WezTerm:** skipped if you use `config.ghostty`, `init.vim`, `~/.tmux.conf` or `~/.wezterm.lua`.
-- **WezTerm:** the config must be empty or end with `return config`. Leave automatic config reload on. If already installed, turn WezTerm off and back on in the installer once to add the color file watcher.
+- **WezTerm:** the config must be empty or end with `return config`. If open windows keep their old colors, turn WezTerm off and on again in the menu.
 - **Clipse, television, Zellij:** use a dark terminal in dark mode and a light one in light mode, or some text is hard to read.
 - **Dunst:** only listed if you have a `~/.config/dunst/dunstrc`.
 - **Sublime Text:** the sidebar keeps its own colors.
-- **Zathura:** needs the D-Bus `ExecuteCommand` method for live changes. Pages change color only with recoloring on.
+- **Zathura:** pages change color only with recoloring on. Older versions need reopening.
 - **fzf:** if nothing changes after logging in again, add this to your bash or zsh settings:
 
   ```sh
