@@ -51,7 +51,7 @@ class Edits(unittest.TestCase):
         self.file.parent.mkdir()
         self.enterContext(patch.dict(catalog.ROOTS, config=self.root, data=self.root/'data'))
         self.enterContext(patch.object(catalog, 'CONFIG', self.root))
-        self.enterContext(patch.object(manage, 'running', return_value=False))
+        self.enterContext(patch.object(catalog, 'processes', return_value=()))
         self.enterContext(patch.object(manage, 'JOURNALS', self.root / 'journal'))
         self.enterContext(patch.object(manage, 'render', return_value='{"accent":"#112233"}'))
 
@@ -154,7 +154,9 @@ class Edits(unittest.TestCase):
             self.assertEqual((file.stat().st_atime_ns, file.stat().st_mtime_ns), (123456000, 987654000))
             self.assertEqual(json.loads(file.read_text())['settings']['theme_seed'], 0x112233)
             busy.return_value = True
-            manage.update(folder, app, '')
+            with patch('builtins.print') as report:
+                manage.update(folder, app, '')
+            report.assert_called_once_with('tana: close tana first. Will retry.')
             self.assertTrue(manage.load(folder)['retry'])
             chosen = '{"settings":{"theme_seed":2}}'
             file.write_text(chosen)
