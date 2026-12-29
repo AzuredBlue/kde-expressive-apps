@@ -2,6 +2,8 @@
 
 Your wallpaper colors, in more of your apps.
 
+![The Zed editor in the colors of a purple, a green and a blue wallpaper, dark and light](previews/zed.png)
+
 Change your wallpaper and your terminal, editor and other apps change color with it.
 You choose which apps. Turning one off brings its old look back.
 
