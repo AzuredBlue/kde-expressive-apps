@@ -1,5 +1,5 @@
 name = "Kisetsu"
-status = "community"
+status = "tested"
 maintainer = "KDE Expressive Apps contributors"
 detect = ["kisetsu", "config/kisetsu"]
 output = "data/kde-expressive-apps/kisetsu/kde-expressive.json"

@@ -1,5 +1,5 @@
 name = "T3 Code"
-status = "community"
+status = "tested"
 maintainer = "KDE Expressive Apps contributors"
 detect = ["t3-code-desktop", "t3/themes"]
 output = "t3/themes/kde-expressive.json"

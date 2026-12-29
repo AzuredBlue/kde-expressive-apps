@@ -1,5 +1,5 @@
 name = "tana"
-status = "community"
+status = "tested"
 maintainer = "KDE Expressive Apps contributors"
 detect = ["tana", "config/tana"]
 output = "data/kde-expressive-apps/tana/kde-expressive.json"
