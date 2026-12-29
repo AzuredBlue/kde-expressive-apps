@@ -37,8 +37,8 @@ be edited safely, the installer skips the app and prints the manual step.
   An existing custom environment variable is left alone.
 - **Kisetsu and tana** are community adapters tested with a fake API and temporary profiles.
   Kisetsu reads and posts settings at `127.0.0.1:8085/api/settings`. tana updates the theme seed
-  in `user.json` and the existing boot cache. A user timer checks for deferred updates every 30 seconds
-  when either adapter is enabled. Choosing your own accent pauses tracking. Turn the option off and
+  in `user.json` and the existing boot cache. Only pending colors start a user service.
+  It waits for tana to exit or retries Kisetsu every five minutes and resumes after login. Choosing your own accent pauses tracking. Turn the option off and
   back on to follow the wallpaper again. For removal, start Kisetsu and close tana first.
 - **Heroic** is community support. Only the changelog was visible during visual testing.
 - Discord mods are omitted because the chat interface could not be verified without signing in.

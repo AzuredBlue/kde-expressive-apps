@@ -5,18 +5,37 @@ import curses
 import fcntl
 import json
 import os
+import select
 import subprocess
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from catalog import CONFIG, CUSTOM, HERE, PALETTE, STATE, detected, matugen, path, read_app, running
+from catalog import CONFIG, CUSTOM, HERE, PALETTE, STATE, detected, matugen, path, processes, read_app, running
 from manage import JOURNALS, conflict, disable, load, read, update, write
 
 APPS = HERE / 'apps'
 NAME = 'kde-expressive-apps'
 UNITS = CONFIG / 'systemd/user'
 ERRORS = (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError, IndexError, AttributeError)
+
+
+RETRIES = {key: UNITS / f'{NAME}-{key}.service' for key in ('tana', 'kisetsu')}
+
+
+def wait_tana():
+    for pid in processes({'close': ['tana']}):
+        try:
+            fd = os.pidfd_open(pid)
+        except ProcessLookupError:
+            continue
+        try:
+            if pid in processes({'close': ['tana']}):
+                poll = select.poll()
+                poll.register(fd, select.POLLIN)
+                poll.poll()
+        finally:
+            os.close(fd)
 
 
 def units(install):
@@ -28,9 +47,13 @@ def units(install):
     retry = UNITS / f'{NAME}-retry.service'
     timer = retry.with_suffix('.timer')
     marker = '# Installed by kde-expressive-apps\n'
-    for file in (service, watch, retry, timer):
+    for file in (service, watch, retry, timer, *RETRIES.values()):
         if file.is_symlink() or file.exists() and not read(file).startswith(marker):
             sys.exit(f"Keeping your own unit: {file}")
+    if timer.exists():
+        systemctl('disable', '--now', timer.name)
+        timer.unlink()
+        retry.unlink(missing_ok=True)
     if install:
         def escape(value):
             return str(value).replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"')
@@ -51,24 +74,29 @@ PathChanged={str(PALETTE).replace('%', '%%')}
 [Install]
 WantedBy=default.target
 """)
-        write(retry, read(service).replace('" sync\n', '" retry\n'))
-        write(timer, marker + '''[Timer]
-AccuracySec=3s
-OnActiveSec=30s
-OnUnitActiveSec=30s
+        for key, file in RETRIES.items():
+            write(file, marker + f"""[Unit]
+Description=Apply pending {key} wallpaper accent
+
+[Service]
+Environment="PATH={escape(os.environ['PATH'])}"
+ExecStart="{escape(HERE / NAME)}" retry {key}
+Restart=on-failure
+RestartSec=5min
 
 [Install]
-WantedBy=timers.target
-''')
+WantedBy=default.target
+""")
         systemctl('daemon-reload')
         systemctl('enable', '--now', watch.name)
         systemctl('restart', watch.name)
     else:
-        if timer.exists():
-            systemctl('disable', '--now', timer.name)
+        for file in RETRIES.values():
+            if file.exists():
+                systemctl('disable', '--now', file.name)
         if watch.exists():
             systemctl('disable', '--now', watch.name)
-        for file in (watch, service, timer, retry):
+        for file in (watch, service, timer, retry, *RETRIES.values()):
             file.unlink(missing_ok=True)
         systemctl('daemon-reload')
 
@@ -133,7 +161,10 @@ def menu(screen, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', nargs='?', choices=['install', 'uninstall', 'sync', 'retry', 'list'], default='sync')
+    parser.add_argument('adapter', nargs='?', choices=RETRIES)
     args = parser.parse_args()
+    if args.action == 'retry' and args.adapter == 'tana':
+        wait_tana()
     action = args.action
     if action in ('install', 'list'):
         rows = choices()
@@ -162,7 +193,7 @@ def main():
         failed = False
         for folder in sorted(enabled | selected):
             try:
-                if action == 'retry' and not load(folder).get('retry'):
+                if action == 'retry' and (args.adapter and folder.name != args.adapter or not load(folder).get('retry')):
                     continue
                 if folder not in selected:
                     disable(folder, load(folder))
@@ -187,10 +218,17 @@ def main():
                     directory.rmdir()
                 except OSError:
                     pass  # leave unrelated files alone
-        if action == 'install':
-            timer = f'{NAME}-retry.timer'
-            needed = any((load(f) or {}).get('accent') for f in enabled | selected)
-            subprocess.run(['systemctl', '--user', 'enable' if needed else 'disable', '--now', timer], check=True)
+        for key, file in RETRIES.items():
+            if action == 'uninstall' or (action == 'retry' and args.adapter and key != args.adapter):
+                continue
+            pending = (load(APPS / key) or {}).get('retry')
+            linked = (UNITS / 'default.target.wants' / file.name).is_symlink()
+            if pending and action == 'retry':
+                sys.exit(1)  # RestartSec applies only while a change is pending.
+            if pending or linked:
+                flags = [] if action == 'retry' else ['--now', '--no-block']
+                subprocess.run(['systemctl', '--user', 'enable' if pending else 'disable',
+                                *flags, file.name], check=True)
         if action != 'retry' and palette and CUSTOM.is_file():
             matugen(CUSTOM, palette)
         if failed:

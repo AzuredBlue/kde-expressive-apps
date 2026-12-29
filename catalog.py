@@ -119,7 +119,7 @@ def detected(app):
     return any(path(item).is_dir() if '/' in item else shutil.which(item) for item in app['detect'])
 
 
-def running(app):
+def processes(app):
     guards = app.get('close', [])
     if guards:
         for proc in Path('/proc').glob('[0-9]*'):
@@ -130,10 +130,13 @@ def running(app):
                 for guard in guards:
                     command, _, arg = guard.partition(':')
                     if name == command and (not arg or arg.encode() in (proc / 'cmdline').read_bytes()):
-                        return True
+                        yield int(proc.name)
             except OSError:
                 continue
-    return False
+
+
+def running(app):
+    return any(processes(app))
 
 
 def matugen(config, palette):
