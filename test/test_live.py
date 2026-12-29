@@ -1,3 +1,4 @@
+import json
 import os
 import signal
 import subprocess
@@ -5,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -70,4 +72,26 @@ class LiveTests(unittest.TestCase):
 
     def test_tables_only_name_known_apps(self):
         apps = {folder.name for folder in (catalog.HERE / 'apps').iterdir()}
-        self.assertLessEqual({*live.SIGNALS, *live.COMMANDS}, apps)
+        self.assertLessEqual({*live.SIGNALS, *live.COMMANDS, *live.EDITORS}, apps)
+
+    def test_editor_package_points_at_the_theme(self):
+        output = self.proc / 'package.json'
+        output.write_text(json.dumps(dict(
+            name='kde-expressive', displayName='KDE Expressive', publisher='local', version='1.0.0', engines={},
+            categories=[], contributes=dict(themes=[dict(label='KDE Expressive', path='./package.json')]), colors={})))
+
+        def install(command, **kwargs):
+            self.assertEqual(command[:2] + command[3:], ['codium', '--install-extension', '--force'])
+            self.assertNotIn('VSCODE_IPC_HOOK_CLI', kwargs['env'])
+            with zipfile.ZipFile(command[2]) as archive:
+                self.assertEqual(archive.namelist(), ['extension/package.json'])
+                manifest = json.loads(archive.read('extension/package.json'))
+            self.assertNotIn('colors', manifest)
+            theme = manifest['contributes']['themes'][0]['path']
+            self.assertEqual(os.path.normpath(os.path.join('/a/b/c', theme)), str(output))
+            return subprocess.CompletedProcess(command, 0)
+
+        with patch('live.subprocess.run', side_effect=install), patch.dict(os.environ, VSCODE_IPC_HOOK_CLI='x'):
+            self.assertTrue(live.register('codium', output))
+        with patch('live.subprocess.run', side_effect=FileNotFoundError):
+            self.assertFalse(live.register('codium', output))

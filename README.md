@@ -45,6 +45,7 @@ Some apps change color right away. Others need a small step.
 | App | To see new colors |
 |---|---|
 | Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, Zed, Zellij | Nothing to do |
+| VS Code, VSCodium | Nothing to do. If the installer asks, do the [one-time setup](#vs-code-and-vscodium) |
 | Kisetsu | Nothing to do while it is running |
 | btop, foot, Helix, Heroic, micro, OBS Studio, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
 | Dunst | Run `dunstctl reload` |
@@ -59,7 +60,6 @@ Some apps change color right away. Others need a small step.
 | cava | Press `r`, or reopen it |
 | fzf | Log out and back in once. After that, just run it again |
 | T3 Code | Pick **KDE Expressive** once in its theme settings |
-| VS Code, VSCodium | Do the [one-time setup](#vs-code-and-vscodium), then reopen the app |
 
 fish, eza, lazygit and other tools that use your terminal's colors already match once you theme the terminal.
 
@@ -94,12 +94,16 @@ To follow the wallpaper again, turn the app off in the menu, press Enter, then t
 
 ### VS Code and VSCodium
 
-The editor asks you to approve the theme once:
+The installer adds the theme to the editor for you. Only do this if the installer asks you to:
 
-1. Press `Ctrl+Shift+P`.
-2. Run **Developer: Install Extension from Location**.
-3. Choose the folder with the `package.json` that the installer printed.
+1. Open the editor and press `Ctrl+Shift+P`.
+2. Type **Install Extension from Location** and press `Enter`.
+3. Choose the folder that the installer printed. If you cannot see `.local`, press `Ctrl+H`.
+   - VSCodium: `~/.local/share/kde-expressive-apps/codium`
+   - VS Code: `~/.local/share/kde-expressive-apps/vscode`
 4. Reopen the editor.
+
+If you did these steps with an older version, run `./install.sh` once more. After that, open editors change color too.
 
 If the theme is still listed after you turn it off, remove it from the editor's extensions.
 

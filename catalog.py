@@ -8,6 +8,7 @@ import tempfile
 import tomllib
 
 import colors_only
+from live import EDITORS
 from presets import PRESETS
 from pathlib import Path
 
@@ -62,7 +63,8 @@ def read_app(folder):
         require(folder.name in ('kisetsu', 'tana') and
                 app['output'] == f'data/kde-expressive-apps/{folder.name}/kde-expressive.json',
                 'unsupported accent adapter')
-    require(isinstance(app.get('register', False), bool), "invalid registration flag")
+    require(isinstance(app.get('register', False), bool) and
+            (folder.name in EDITORS or not app.get('register')), "invalid registration flag")
     for group in ('close', 'detect'):
         require(isinstance(app.get(group, []), list) and app['detect'], "expected detection lists")
         for item in app.get(group, []):

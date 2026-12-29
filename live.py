@@ -1,7 +1,10 @@
 """Refresh open apps. These tables are fixed, app folders cannot add a signal or command."""
+import json
 import os
 import signal
 import subprocess
+import tempfile
+import zipfile
 from pathlib import Path
 
 PROC = Path('/proc')
@@ -18,6 +21,7 @@ COMMANDS = {
     'tmux': ['tmux', '-N', 'source-file', '{output}'],
 }
 NEOVIM = "nvim_exec2(\"if get(g:, 'colors_name', '') ==# 'kde-expressive' | colorscheme kde-expressive | mode | endif\", {})"
+EDITORS = {'codium': 'codium', 'vscode': 'code'}
 TIMEOUT = 2
 
 
@@ -81,3 +85,31 @@ def reload(name, output):
                  if socket.is_socket() and matches(socket.name.split('.')[1], 'nvim')])
     except (OSError, subprocess.SubprocessError):
         pass
+
+
+def editor(name, *args):
+    # Without this variable the command always means the editor on this computer.
+    env = {key: value for key, value in os.environ.items() if key != 'VSCODE_IPC_HOOK_CLI'}
+    try:
+        return not subprocess.run([EDITORS[name], *args], env=env, timeout=60, stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def register(name, output):
+    """Let the editor install an extension whose theme is our file, so later colors need no install."""
+    manifest = json.loads(output.read_text())
+    manifest = {key: manifest[key] for key in ('name', 'displayName', 'publisher', 'version', 'engines',
+                                               'categories', 'contributes')}
+    # Theme paths are relative to the extension. Enough '../' reaches / from any folder.
+    manifest['contributes']['themes'][0].update(path='../' * 32 + str(output).lstrip('/'), _watch=True)
+    with tempfile.TemporaryDirectory() as work:
+        package = Path(work) / 'kde-expressive.vsix'
+        with zipfile.ZipFile(package, 'w') as archive:
+            archive.writestr('extension/package.json', json.dumps(manifest))
+        return editor(name, '--install-extension', str(package), '--force')
+
+
+def unregister(name):
+    return editor(name, '--uninstall-extension', 'local.kde-expressive')

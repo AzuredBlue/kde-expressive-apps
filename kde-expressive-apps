@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from catalog import CONFIG, CUSTOM, HERE, PALETTE, STATE, detected, matugen, path, processes, read_app, running
-from manage import JOURNALS, conflict, disable, load, read, update, write
+from manage import JOURNALS, conflict, disable, load, read, register, update, write
 
 APPS = HERE / 'apps'
 NAME = 'kde-expressive-apps'
@@ -21,6 +21,16 @@ ERRORS = (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError, 
 
 
 RETRIES = {key: UNITS / f'{NAME}-{key}.service' for key in ('tana', 'kisetsu')}
+
+
+STEPS = """
+{name} needs one more step. Do this once:
+  1. Open {name} and press Ctrl+Shift+P.
+  2. Type "Install Extension from Location" and press Enter.
+  3. Choose this folder. If you cannot see .local, press Ctrl+H:
+     {folder}
+  4. Reopen {name}.
+"""
 
 
 def wait_tana():
@@ -116,7 +126,7 @@ def choices():
                 warning = 'Personal accent kept. Disable and re-enable to resume.'
             if state and state['phase'] != 'active':
                 warning = 'Interrupted change. Enter to retry.'
-            detail = warning or (app['manual'] if app.get('register') or app['activation'] == 'manual' else app['reload'])
+            detail = warning or (app['manual'] if app['activation'] == 'manual' else app['reload'])
             rows.append((folder, app, bool(state and state['phase'] != 'removing'), detail, bool(warning and not state)))
         except ERRORS as error:
             print(f"{folder.name}: {error}", file=sys.stderr)
@@ -139,8 +149,6 @@ def menu(screen, rows):
         line(0, 'KDE Expressive Apps', curses.A_BOLD)
         for i, (folder, app, _, detail, blocked) in enumerate(rows[top:top+size], top):
             mark = 'x' if folder in selected else '-' if blocked else ' '
-            if app.get('register') and detail == app['manual']:
-                detail = 'Register once, then reopen'
             line(i-top+2, f"[{mark}] {app['name']:<18} {app['status']:<10} {detail}",
                  curses.A_REVERSE if i == at else 0)
         line(size+3, rows[at][3])
@@ -193,6 +201,7 @@ def main():
             selected = enabled if action in ('sync', 'retry') else set()
         palette = PALETTE.read_text() if action != 'uninstall' else None
         failed = False
+        steps = []
         for folder in sorted(enabled | selected):
             try:
                 if action == 'retry' and (args.adapter and folder.name != args.adapter or not load(folder).get('retry')):
@@ -203,7 +212,10 @@ def main():
                     app = read_app(folder)
                     update(folder, app, palette, setup=action == 'install')
                     if action == 'install':
-                        note = app['manual'] if app.get('register') or app['activation'] == 'manual' else app['reload']
+                        note = app['manual'] if app['activation'] == 'manual' else app['reload']
+                        if app.get('register') and not register(folder, app):
+                            note = 'One more step below'
+                            steps.append(STEPS.format(name=app['name'], folder=path(app['output']).parent))
                         print(f"{app['name']} • {note} • {path(app['output'])}")
             except ERRORS as error:
                 failed = True
@@ -213,6 +225,8 @@ def main():
                         print(read_app(folder)['manual'], file=sys.stderr)
                     except ERRORS:
                         pass
+        for step in steps:
+            print(step)
         if action == 'uninstall' and not failed:
             (STATE / 'lock').unlink(missing_ok=True)
             for directory in (JOURNALS, STATE):

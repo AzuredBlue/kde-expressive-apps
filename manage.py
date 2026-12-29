@@ -126,6 +126,8 @@ def disable(folder, state):
     state['phase'] = 'removing'
     write(journal(folder), json.dumps(state))
     restore(state)
+    if state.get('registered') and not live.unregister(folder.name):
+        print('Remove KDE Expressive from the extensions in your editor.')
     output = path(state['output'])
     if warning := conflict(output, state):
         print(warning)
@@ -189,6 +191,17 @@ def update(folder, app, palette, setup=False):
         follow(folder, state, theme)
     else:
         live.reload(folder.name, output)
+
+
+def register(folder, app):
+    """Add the theme to the editor once. Returns False if the user has to do it."""
+    state = load(folder)
+    if not state.get('registered'):
+        if not live.register(folder.name, path(app['output'])):
+            return False
+        state['registered'] = True
+        write(journal(folder), json.dumps(state))
+    return True
 
 
 def follow(folder, state, theme):

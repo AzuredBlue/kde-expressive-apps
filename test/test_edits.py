@@ -240,6 +240,18 @@ class Edits(unittest.TestCase):
             self.assertEqual(live.reload.call_count, count)
             self.assertEqual(catalog.path(self.app['output']).read_text(), text)
 
+    def test_editor_registration(self):
+        folder = catalog.HERE / 'apps/codium'
+        app = catalog.read_app(folder)
+        manage.update(folder, app, '', setup=True)
+        with patch('live.register', side_effect=[False, True]) as add, patch('live.unregister') as remove:
+            self.assertFalse(manage.register(folder, app))
+            self.assertTrue(manage.register(folder, app))
+            self.assertTrue(manage.register(folder, app))
+            self.assertEqual(add.call_count, 2)
+            manage.disable(folder, manage.load(folder))
+            remove.assert_called_once_with('codium')
+
     def test_explicit_colors_are_kept(self):
         for key, text in [('foot', '[colors-dark]\nbackground=ff0000'),
                           ('foot', '[colors-light]\nregular1=ffee11'),
