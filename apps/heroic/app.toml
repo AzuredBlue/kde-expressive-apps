@@ -1,12 +1,12 @@
 name = "Heroic"
-status = "community"
+status = "tested"
 maintainer = "KDE Expressive Apps contributors"
 detect = ["heroic", "config/heroic"]
 output = "config/heroic/themes/kde-expressive.css"
 format = "text"
 reload = "Reopen"
 manual = "Set Custom Themes Path to the theme folder and choose kde-expressive.css."
-decorative = ["inverse_primary", "surface_variant"]
+decorative = ["outline", "surface_variant"]
 contrast = [
   ["on_surface", "surface"],
   ["on_surface_variant", "surface_container"],
@@ -29,7 +29,9 @@ contrast = [
   ["error", "background"],
   ["color3", "background"],
   ["on_surface", "error_container"],
-  ["on_surface", "tertiary_container"],
+  ["color2", "surface"],
+  ["color2", "surface_container"],
+  ["on_surface", "surface_container_highest"],
 ]
 close = ["heroic", "electron:heroic-games-launcher"]
 activation = "settings"

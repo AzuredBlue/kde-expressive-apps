@@ -1,6 +1,6 @@
 body.kde-expressive {
   --accent: {{colors.color3.default.hex}};
-  --accent-overlay: {{colors.inverse_primary.default.hex}};
+  --accent-overlay: {{colors.primary.default.hex}};
 
   --primary: {{colors.primary.default.hex}};
   --primary-hover: {{colors.primary.default.hex}};
@@ -26,14 +26,14 @@ body.kde-expressive {
   --modal-border: var(--body-background);
 
   --success: {{colors.color3.default.hex}};
-  --success-hover: {{colors.tertiary_container.default.hex}};
+  --success-hover: {{colors.primary.default.hex}};
   --danger: {{colors.error.default.hex}};
-  --danger-hover: {{colors.error_container.default.hex}};
+  --danger-hover: {{colors.error.default.hex}};
 
   --text-default: {{colors.on_surface.default.hex}};
   --text-title: {{colors.on_surface.default.hex}};
   --text-secondary: {{colors.on_surface_variant.default.hex}};
-  --text-tertiary: {{colors.on_surface_variant.default.hex}};
+  --text-tertiary: {{colors.surface.default.hex}};
   --text-hover: {{colors.primary.default.hex}};
 
   --action-icon: {{colors.on_surface.default.hex}};
@@ -42,7 +42,7 @@ body.kde-expressive {
   --icons-background: {{colors.surface_variant.default.hex}};
   --icon-disabled: {{colors.on_surface_variant.default.hex}};
 
-  --anticheat-denied: var(--danger);
+  --anticheat-denied: {{colors.error_container.default.hex}};
   --anticheat-broken: var(--accent);
   --anticheat-running: var(--primary);
   --anticheat-supported: var(--success);
@@ -52,4 +52,27 @@ body.kde-expressive {
   --gamecard-title-color: {{colors.surface_container.default.hex}}cc;
   --secondary-button: var(--accent);
   --tertiary-button: var(--primary);
+  --secondary-hover: var(--primary);
+  --tertiary-button-overlay: var(--accent);
+  --cancel-button: var(--danger);
+  --cancel-button-overlay: var(--danger);
+  --alphabet-filter-text-disabled: {{colors.outline.default.hex}};
+
+  --brand-primary: var(--primary);
+  --brand-secondary: var(--primary);
+  --brand-text-01: {{colors.on_surface.default.hex}};
+  --brand-text-02: {{colors.on_surface_variant.default.hex}};
+  --primary-active: var(--primary);
+  --neutral-01: {{colors.surface.default.hex}};
+  --neutral-02: {{colors.surface_container_high.default.hex}};
+  --neutral-03: {{colors.surface_container_high.default.hex}};
+  --neutral-04: {{colors.surface_container_highest.default.hex}};
+  --neutral-05: {{colors.on_surface_variant.default.hex}};
+
+  --status-info: var(--primary);
+  --status-success: {{colors.color2.default.hex}};
+  --status-success-hover: {{colors.color2.default.hex}};
+  --status-warning: var(--accent);
+  --status-warning-hover: var(--accent);
+  --status-danger: var(--danger);
 }

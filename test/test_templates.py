@@ -83,6 +83,12 @@ class Templates(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     catalog.render(folder, catalog.read_app(folder), palette)
 
+    def test_heroic_text_on_buttons(self):
+        # Heroic draws --text-tertiary on filled buttons, so it must never be a color for normal text.
+        theme = (catalog.HERE / 'apps/heroic/template').read_text()
+        self.assertIn('--text-tertiary: {{colors.surface.default.hex}};', theme)
+        self.assertIn('--accent-overlay: {{colors.primary.default.hex}};', theme)
+
     def test_new_formats_stay_strict(self):
         from colors_only import validate
         for output, lines in {
