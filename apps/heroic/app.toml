@@ -1,5 +1,5 @@
 name = "Heroic"
-status = "tested"
+status = "community"
 maintainer = "KDE Expressive Apps contributors"
 detect = ["heroic", "config/heroic"]
 output = "config/heroic/themes/kde-expressive.css"

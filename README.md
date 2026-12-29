@@ -32,6 +32,7 @@ be edited safely, the installer skips the app and prints the manual step.
 - **fzf** uses a private `environment.d` file. For shells that don't inherit the systemd user environment,
   run `export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/kde-expressive"`.
   An existing custom environment variable is left alone.
+- **Heroic** is community support. Only the changelog was visible during visual testing.
 - Discord mods are omitted because the chat interface could not be verified without signing in.
   bat requires a compiled syntax and theme cache. A separate theme file alone did not work.
 
