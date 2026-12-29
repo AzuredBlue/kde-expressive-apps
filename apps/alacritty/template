@@ -21,7 +21,7 @@ cyan = "{{colors.color6.default.hex}}"
 white = "{{colors.color7.default.hex}}"
 
 [colors.bright]
-black = "{{colors.color8.default.hex}}"
+black = "{{colors.on_surface_variant.default.hex}}"
 red = "{{colors.color9.default.hex}}"
 green = "{{colors.color10.default.hex}}"
 yellow = "{{colors.color11.default.hex}}"

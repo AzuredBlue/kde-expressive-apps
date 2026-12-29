@@ -66,7 +66,7 @@ contrast = [["on_surface", "surface"]]
 | `reload` | What makes new colors appear, such as `Automatic` or `Reopen` |
 | `manual` | One short step to turn the theme on by hand |
 | `activation` | `manual` if people turn the theme on themselves. To do it for them, see [below](#turn-the-theme-on-automatically) |
-| `contrast` | Every text color with the background behind it. This is how we check that people can read it |
+| `contrast` | Every text color with the background behind it. Include muted text, errors and selections. For colors used only for decoration, add a separate line like `decorative = ["outline"]` |
 
 ## 5. Check it
 
@@ -79,6 +79,7 @@ Install [matugen](https://github.com/InioX/matugen), then run:
 It tries light and dark mode with several wallpapers. It does not touch your own settings.
 
 - **Your app shows a number and the end says `OK`:** it passed.
+- **It says `missing contrast pairs for error`**. Add `["error", "surface"]` to `contrast` if errors appear on `surface`.
 - **It says something like `3.20:1`:** that text is too hard to read. Pick another color. You need at least 4.5.
 - **It says `expected only supported color declarations`:** see [What can go in a template](#what-can-go-in-a-template).
 

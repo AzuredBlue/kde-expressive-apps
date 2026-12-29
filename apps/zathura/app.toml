@@ -8,7 +8,6 @@ reload = "Reopen"
 manual = "Include kde-expressive.zathurarc."
 contrast = [
   ["on_surface", "surface"],
-  ["primary", "surface"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
 ]

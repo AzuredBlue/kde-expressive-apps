@@ -8,7 +8,6 @@ reload = "Reopen"
 manual = "Import kde-expressive.rasi after the existing theme."
 contrast = [
   ["on_surface", "surface"],
-  ["primary", "surface"],
   ["on_primary", "primary"], # prompt, entry, placeholder and result counter
   ["on_secondary_container", "secondary_container"],
 ]

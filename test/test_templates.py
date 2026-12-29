@@ -9,6 +9,21 @@ import catalog
 
 
 class Templates(unittest.TestCase):
+    def test_contrast_coverage(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = shutil.copytree(catalog.HERE / 'apps/foot', Path(work) / 'foot')
+            template = folder / 'template'
+            template.write_text(template.read_text() + 'urls={{colors.error.default.hex_stripped}}\n')
+            with self.assertRaisesRegex(ValueError, 'missing contrast pairs for error'):
+                catalog.read_app(folder)
+            manifest = folder / 'app.toml'
+            original = manifest.read_text()
+            manifest.write_text(original.replace('["color0"]', '["color0", "error"]'))
+            catalog.read_app(folder)
+            manifest.write_text(original.replace('["color0"]', '"error"'))
+            with self.assertRaisesRegex(ValueError, 'decorative must be a list'):
+                catalog.read_app(folder)
+
     def test_non_color_directives(self):
         cases = {
             'kitty': 'shell sh -c "touch /tmp/owned; exec bash"',

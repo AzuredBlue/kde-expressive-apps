@@ -6,12 +6,18 @@ output = "data/PrismLauncher/themes/KDEExpressive/theme.json"
 format = "json"
 reload = "Reopen"
 manual = "Choose KDE Expressive in Settings → Appearance."
+decorative = ["surface_variant"]
 contrast = [
   ["on_surface", "surface_container"],
   ["on_surface", "surface"],
   ["on_primary", "primary"],
   ["inverse_on_surface", "inverse_surface"],
   ["on_surface", "surface_container_high"],
+  ["primary", "surface"],
+  ["primary", "surface_container"],
+  ["primary", "surface_container_high"],
+  ["on_surface", "surface_container_low"],
+  ["primary", "surface_container_low"],
 ]
 close = ["prismlauncher"]
 activation = "settings"

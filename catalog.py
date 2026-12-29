@@ -46,7 +46,7 @@ def read_app(folder):
             "expected only app.toml and template as regular data files")
     app = tomllib.loads((folder / 'app.toml').read_text())
     fields = {'name', 'status', 'maintainer', 'detect', 'output', 'format', 'reload', 'manual', 'contrast', 'activation'}
-    require(set(app) - {'close', 'settings', 'register'} == fields, "missing or unknown fields")
+    require(set(app) - {'close', 'settings', 'register', 'decorative'} == fields, "missing or unknown fields")
     for field in fields - {'detect', 'contrast'}:
         value = app[field]
         require(isinstance(value, str) and value.strip() and value.isprintable(), f"invalid {field}")
@@ -83,6 +83,14 @@ def read_app(folder):
             "use a dedicated theme filename")
     require(app['contrast'] and all(isinstance(pair, list) and len(pair) == 2 and
             all(re.fullmatch(r'\w+', role) for role in pair) for pair in app['contrast']), "invalid contrast pairs")
+    used = set(re.findall(r'{{colors\.(\w+)\.', template))
+    paired = {role for pair in app['contrast'] for role in pair}
+    decorative = app.get('decorative', [])
+    require(isinstance(decorative, list) and all(isinstance(role, str) for role in decorative),
+            "decorative must be a list of color roles")
+    require(set(decorative) <= used - paired, "decorative roles must be used and unpaired")
+    missing = used - paired - set(decorative)
+    require(not missing, f"missing contrast pairs for {', '.join(sorted(missing))}")
     seen = set()
     for spec in app.get('settings', []):
         require(set(spec) == {'method', 'file', 'key', 'value'} and spec['method'] in ('json', 'nested', 'toml', 'ini', 'include', 'environment', 'preset'),
@@ -157,8 +165,8 @@ def t3_palette(palette):
     data = json.loads(palette)
     colors = data['colors']
     for name, top, base, weight in (
-        ('action_hover', 'surface', 'primary', 12),
-        ('selected', 'secondary_container', 'surface_container', 40),
+        ('action_hover', 'surface', 'primary', 8),
+        ('selected', 'secondary_container', 'surface_container', 28),
         ('error_tint', 'error', 'surface', 12),
         ('warning_tint', 'color3', 'surface', 12),
         ('update_tint', 'primary', 'surface', 12),

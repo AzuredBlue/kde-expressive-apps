@@ -7,10 +7,37 @@ format = "json"
 reload = "Theme file watcher"
 manual = "Select KDE Expressive in T3 Code's theme settings."
 activation = "manual"
+decorative = ["outline", "outline_variant"]
 contrast = [
   ["on_surface", "surface"],
   ["on_surface", "surface_container_highest"],
   ["on_surface_variant", "surface_container"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["on_surface", "surface_container"],
+  ["primary", "surface_container"],
+  ["error", "surface_container"],
+  ["color3", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["on_surface_variant", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
+  ["error", "surface_container_highest"],
+  ["color3", "surface_container_highest"],
+  ["on_surface", "selected"],
+  ["on_surface_variant", "selected"],
+  ["on_surface", "secondary_container"],
+  ["on_surface", "match_tint"],
+  ["surface", "color3"],
+  ["primary", "update_tint"],
+  ["color3", "warning_tint"],
+  ["error", "error_tint"],
+  ["on_primary", "action_hover"],
 ]

@@ -6,11 +6,13 @@ output = "config/fzf/kde-expressive"
 format = "text"
 reload = "Next login, then each run"
 manual = "Set FZF_DEFAULT_OPTS_FILE to the generated file in your shell."
+decorative = ["outline"]
 contrast = [
   ["on_surface", "surface"],
   ["on_surface_variant", "surface"],
   ["on_surface", "secondary_container"],
   ["primary", "surface"],
+  ["on_secondary_container", "secondary_container"],
 ]
 activation = "settings"
 

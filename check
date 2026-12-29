@@ -2,6 +2,7 @@
 """Check every app against real KDE Expressive palettes. Never install anything."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,13 +12,39 @@ sys.dont_write_bytecode = True
 root = Path(__file__).resolve().parent
 home = tempfile.TemporaryDirectory()
 os.environ.update(HOME=home.name, XDG_CONFIG_HOME=home.name+'/config', XDG_DATA_HOME=home.name+'/data')
-from catalog import read_app, render, require
+from catalog import read_app, render, require, t3_palette
 
 
 def luminance(value):
     rgb = [n / 255 for n in bytes.fromhex(value[1:])]
     return sum(k * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055)**2.4)
                for k, v in zip((.2126, .7152, .0722), rgb))
+
+
+def composite(top, base):
+    rgb = bytes.fromhex(top[1:])
+    alpha = rgb[3] / 255 if len(rgb) == 4 else 1
+    return '#' + bytes(round(a * alpha + b * (1 - alpha))
+                       for a, b in zip(rgb, bytes.fromhex(base[1:]))).hex()
+
+
+def zed_pairs(theme):
+    # Syntax colors survive translucent selections and search highlights.
+    style = json.loads(theme)['themes'][0]['style']
+    base = style['editor.background']
+    overlays = [player['selection'] for player in style['players']]
+    overlays.extend(style[key] for key in ('search.match_background',
+                    'editor.document_highlight.read_background', 'editor.document_highlight.write_background'))
+    syntax = {token['color'] for token in style['syntax'].values()}
+    for overlay in set(overlays):
+        background = composite(overlay, base)
+        for color in syntax:
+            yield color, background
+    for key, color in style.items():
+        if key + '.background' in style and isinstance(color, str):
+            yield color, composite(style[key + '.background'], base)
+        if key.startswith('terminal.ansi.dim_') and key != 'terminal.ansi.dim_black':
+            yield composite(color, style['terminal.background']), style['terminal.background']
 
 
 def palettes():
@@ -35,11 +62,28 @@ def check(folder):
     app = read_app(folder)
     require(app['output'] not in outputs, 'duplicate output')
     outputs.add(app['output'])
+    template = (folder / 'template').read_text()
+    # Ignore a pair only when its role occurs exclusively in the other mode.
+    roles = set(re.findall(r'{{colors\.(\w+)\.', template))
+    pairs = {}
+    for mode in ('light', 'dark'):
+        active = re.sub(r'<\* if {{is_dark_mode}} \*>(.*?)<\* else \*>(.*?)<\* endif \*>',
+                        lambda m: m[1 if mode == 'dark' else 2], template, flags=re.S)
+        inactive = roles - set(re.findall(r'{{colors\.(\w+)\.', active))
+        pairs[mode] = [pair for pair in app['contrast'] if inactive.isdisjoint(pair)]
+        covered = {role for pair in pairs[mode] for role in pair}
+        missing = roles - inactive - covered - set(app.get('decorative', []))
+        require(not missing, f"{mode} missing contrast pairs for {', '.join(sorted(missing))}")
     minimum = 100
     for seed, mode, colors, palette in palettes():
-        render(folder, app, palette)
-        for pair in app['contrast']:
-            low, high = sorted(luminance(colors[k][mode]['color']) for k in pair)
+        theme = render(folder, app, palette)
+        if folder.name == 't3':
+            colors = json.loads(t3_palette(palette))['colors']
+        samples = [(pair, [colors[k][mode]['color'] for k in pair]) for pair in pairs[mode]]
+        if folder.name == 'zed':
+            samples.extend((pair, pair) for pair in zed_pairs(theme))
+        for pair, values in samples:
+            low, high = sorted(map(luminance, values))
             ratio = (high + .05) / (low + .05)
             require(ratio >= 4.5, f"{seed} {mode} {pair} {ratio:.2f}:1")
             minimum = min(minimum, ratio)

@@ -6,15 +6,46 @@ output = "data/kde-expressive-apps/codium/package.json"
 format = "json"
 reload = "Reopen"
 manual = "Once per profile, use Developer: Install Extension from Location on the folder containing package.json."
+decorative = ["color0"]
 contrast = [
   ["on_surface", "surface"],
   ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["error", "surface"],
+  ["color3", "surface"],
+  ["color2", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
   ["primary", "surface_container"],
+  ["error", "surface_container"],
+  ["color3", "surface_container"],
+  ["color2", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface"],
+  ["color6", "surface"],
+  ["on_surface", "surface_container_low"],
+  ["on_surface_variant", "surface_container_low"],
+  ["primary", "surface_container_low"],
   ["color2", "surface_container_low"],
   ["color3", "surface_container_low"],
   ["color4", "surface_container_low"],
-  ["color5", "surface_container_low"],
   ["color6", "surface_container_low"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+  ["color1", "surface"],
+  ["color5", "surface"],
+  ["color7", "surface"],
+  ["color9", "surface"],
+  ["color10", "surface"],
+  ["color11", "surface"],
+  ["color12", "surface"],
+  ["color13", "surface"],
+  ["color14", "surface"],
+  ["color15", "surface"],
 ]
 activation = "settings"
 register = true

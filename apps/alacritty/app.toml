@@ -6,11 +6,42 @@ output = "config/alacritty/kde-expressive.toml"
 format = "toml"
 reload = "Automatic"
 manual = "Add kde-expressive.toml to general.import in alacritty.toml."
+decorative = ["color0"]
 contrast = [
   ["on_surface", "surface_container_high"],
   ["on_surface", "surface"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
+  ["color1", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["color5", "surface"],
+  ["color6", "surface"],
+  ["color7", "surface"],
+  ["color9", "surface"],
+  ["color10", "surface"],
+  ["color11", "surface"],
+  ["color12", "surface"],
+  ["color13", "surface"],
+  ["color14", "surface"],
+  ["color15", "surface"],
+  ["on_surface_variant", "surface"],
+  ["color1", "surface_container_high"],
+  ["color2", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface_container_high"],
+  ["color5", "surface_container_high"],
+  ["color6", "surface_container_high"],
+  ["color7", "surface_container_high"],
+  ["color9", "surface_container_high"],
+  ["color10", "surface_container_high"],
+  ["color11", "surface_container_high"],
+  ["color12", "surface_container_high"],
+  ["color13", "surface_container_high"],
+  ["color14", "surface_container_high"],
+  ["color15", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
 ]
 activation = "settings"
 

@@ -6,6 +6,7 @@ output = "config/zed/themes/kde-expressive.json"
 format = "json"
 reload = "Automatic"
 manual = "Choose KDE Expressive in the theme selector."
+decorative = ["color0", "outline", "outline_variant"]
 contrast = [
   ["on_surface", "surface"],
   ["on_surface_variant", "surface"],
@@ -15,6 +16,43 @@ contrast = [
   ["color4", "surface_container_low"],
   ["color5", "surface_container_low"],
   ["color6", "surface_container_low"],
+  ["color1", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["color5", "surface"],
+  ["color6", "surface"],
+  ["color7", "surface"],
+  ["color9", "surface"],
+  ["color10", "surface"],
+  ["color11", "surface"],
+  ["color12", "surface"],
+  ["color13", "surface"],
+  ["color14", "surface"],
+  ["color15", "surface"],
+  ["primary", "surface"],
+  ["error", "surface"],
+  ["on_surface", "surface_container_low"],
+  ["on_surface_variant", "surface_container_low"],
+  ["primary", "surface_container_low"],
+  ["error", "surface_container_low"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["color2", "surface_container"],
+  ["color3", "surface_container"],
+  ["color4", "surface_container"],
+  ["color6", "surface_container"],
+  ["color5", "surface_container"],
+  ["error", "surface_container"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["on_surface", "surface_container_highest"],
+  ["on_surface_variant", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
+  ["error", "surface_container_highest"],
+  ["on_surface", "secondary_container"],
 ]
 activation = "settings"
 

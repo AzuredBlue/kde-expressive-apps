@@ -6,9 +6,25 @@ output = "config/foot/kde-expressive.ini"
 format = "text"
 reload = "Reopen"
 manual = "Include kde-expressive.ini in the main section."
+decorative = ["color0"]
 contrast = [
   ["on_surface", "surface"],
   ["on_secondary_container", "secondary_container"],
+  ["color1", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["color5", "surface"],
+  ["color6", "surface"],
+  ["color7", "surface"],
+  ["color9", "surface"],
+  ["color10", "surface"],
+  ["color11", "surface"],
+  ["color12", "surface"],
+  ["color13", "surface"],
+  ["color14", "surface"],
+  ["color15", "surface"],
+  ["on_surface_variant", "surface"],
 ]
 activation = "settings"
 

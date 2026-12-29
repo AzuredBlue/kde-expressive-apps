@@ -9,7 +9,6 @@ manual = "Set theme to kde-expressive under color."
 contrast = [
   ["secondary", "surface"],
   ["tertiary", "surface"],
-  ["on_surface", "surface"],
   ["primary", "surface"],
 ]
 activation = "settings"

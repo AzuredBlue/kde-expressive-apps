@@ -6,10 +6,25 @@ output = "config/opencode/themes/kde-expressive.json"
 format = "json"
 reload = "Reopen"
 manual = "Choose kde-expressive with /theme."
+decorative = ["outline_variant"]
 contrast = [
   ["on_surface", "surface"],
-  ["on_surface_variant", "surface_container_high"],
-  ["color4", "surface_container_high"],
+  ["on_surface_variant", "surface"],
+  ["primary", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["color6", "surface"],
+  ["error", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["primary", "surface_container"],
+  ["color2", "surface_container"],
+  ["color3", "surface_container"],
+  ["color4", "surface_container"],
+  ["color6", "surface_container"],
+  ["error", "surface_container"],
+  ["on_primary", "primary"],
 ]
 close = ["opencode"]
 activation = "settings"
