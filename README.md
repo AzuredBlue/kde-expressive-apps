@@ -21,6 +21,7 @@ A dash marks an unavailable choice. An existing theme file we didn't create stay
 | btop, Prism Launcher, micro, OpenCode, Heroic | Reopen the app |
 | VS Code and VSCodium | Register once as described below, then reload the window or reopen |
 | fzf | Log out and back in once, then run fzf again |
+| T3 Code | Select KDE Expressive once in theme settings. Live reload is unverified |
 
 Close apps marked **Close first** before turning them on or off. If a settings file is ambiguous or cannot
 be edited safely, the installer skips the app and prints the manual step.

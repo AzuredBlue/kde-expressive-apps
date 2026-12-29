@@ -26,6 +26,8 @@ def require(ok, message):
 
 def path(name, settings=False):
     root, _, rest = name.partition('/')
+    if name in ('t3/themes', 't3/themes/kde-expressive.json'):
+        return Path.home() / '.t3/userdata' / rest
     require(root in ROOTS and re.fullmatch(r'[\w. +@/-]+', rest) and
             not {'', '.', '..'}.intersection(rest.split('/')), f"unsafe path: {name}")
     base = ROOTS[root]
@@ -63,6 +65,8 @@ def read_app(folder):
             Path(app['output']).parts[1] not in ('systemd', 'environment.d', 'autostart', 'applications', 'kde-expressive')
             and output.suffix not in ('.desktop', '.sh', '.py', '.service', '.path', '.js') and
             not output.is_relative_to(STATE / 'choices'), "expected a separate app theme")
+    if app['output'].startswith('t3/'):
+        require(folder.name == 't3' and app['activation'] == 'manual', 'reserved T3 theme')
     template = (folder / 'template').read_text()
     require(not template.startswith('#!') and not re.search(r'<\*(?! (?:if {{is_dark_mode}}|else|endif) \*>)', template),
             "templates may only use color values and a mode conditional")
@@ -135,7 +139,29 @@ def matugen(config, palette):
     subprocess.run(command, input=palette, text=True, timeout=15, check=True)
 
 
+def t3_palette(palette):
+    # T3 uses opaque blends for hover, selection and status backgrounds.
+    data = json.loads(palette)
+    colors = data['colors']
+    for name, top, base, weight in (
+        ('action_hover', 'surface', 'primary', 12),
+        ('selected', 'secondary_container', 'surface_container', 40),
+        ('error_tint', 'error', 'surface', 12),
+        ('warning_tint', 'color3', 'surface', 12),
+        ('update_tint', 'primary', 'surface', 12),
+        ('match_tint', 'color3', 'surface', 30),
+    ):
+        colors[name] = {}
+        for mode in ('light', 'dark', 'default'):
+            a, b = (bytes.fromhex(colors[k][mode]['color'][1:]) for k in (top, base))
+            blend = bytes(round((x * weight + y * (100 - weight)) / 100) for x, y in zip(a, b))
+            colors[name][mode] = {'color': '#' + blend.hex()}
+    return json.dumps(data)
+
+
 def render(folder, app, palette):
+    if folder.name == 't3':
+        palette = t3_palette(palette)
     with tempfile.TemporaryDirectory() as work:
         config = Path(work) / 'config.toml'
         template = json.dumps(str(folder / 'template'), ensure_ascii=False)

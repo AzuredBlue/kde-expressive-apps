@@ -1,0 +1,16 @@
+name = "T3 Code"
+status = "community"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["t3-code-desktop", "t3/themes"]
+output = "t3/themes/kde-expressive.json"
+format = "json"
+reload = "Theme file watcher"
+manual = "Select KDE Expressive in T3 Code's theme settings."
+activation = "manual"
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface", "surface_container_highest"],
+  ["on_surface_variant", "surface_container"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
