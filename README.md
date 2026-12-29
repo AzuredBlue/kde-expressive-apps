@@ -36,6 +36,10 @@ real app. **Community** means it passes our checks, but needs more testing in th
 
 ## Apps
 
+![Heroic, Sublime Text, ghostwriter, Meld, Yazi and Neovim in the colors of one purple wallpaper, each half dark and half light](previews/apps.png)
+
+The picture shows Heroic, Sublime Text, ghostwriter, Meld, Yazi and Neovim with one wallpaper, in dark and light.
+
 Some apps change color right away. Others need a small step.
 
 | App | To see new colors |
