@@ -8,6 +8,7 @@ reload = "Automatic"
 manual = "Add include kde-expressive.conf at the end of kitty.conf."
 contrast = [
   ["on_surface", "surface_container_high"],
+  ["on_surface", "surface"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
   ["on_surface_variant", "surface_container_highest"],

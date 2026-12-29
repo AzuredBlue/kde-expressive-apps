@@ -8,6 +8,7 @@ reload = "Automatic"
 manual = "Add kde-expressive.toml to general.import in alacritty.toml."
 contrast = [
   ["on_surface", "surface_container_high"],
+  ["on_surface", "surface"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
 ]
