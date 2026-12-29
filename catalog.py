@@ -164,19 +164,20 @@ def t3_palette(palette):
     # T3 uses opaque blends for hover, selection and status backgrounds.
     data = json.loads(palette)
     colors = data['colors']
-    for name, top, base, weight in (
-        ('action_hover', 'surface', 'primary', 8),
-        ('selected', 'secondary_container', 'surface_container', 28),
-        ('error_tint', 'error', 'surface', 12),
-        ('warning_tint', 'color3', 'surface', 12),
-        ('update_tint', 'primary', 'surface', 12),
-        ('match_tint', 'color3', 'surface', 30),
+    for name, top, base, light, dark in (
+        ('action_hover', 'surface', 'primary', 9, 12),
+        ('selected', 'secondary_container', 'surface_container', 31, 40),
+        ('error_tint', 'error', 'surface', 12, 12),
+        ('warning_tint', 'color3', 'surface', 12, 12),
+        ('update_tint', 'primary', 'surface', 12, 12),
+        ('match_tint', 'color3', 'surface', 30, 30),
     ):
         colors[name] = {}
-        for mode in ('light', 'dark', 'default'):
+        for mode, amount in (('light', light), ('dark', dark)):
             a, b = (bytes.fromhex(colors[k][mode]['color'][1:]) for k in (top, base))
-            blend = bytes(round((x * weight + y * (100 - weight)) / 100) for x, y in zip(a, b))
+            blend = bytes(round((x * amount + y * (100 - amount)) / 100) for x, y in zip(a, b))
             colors[name][mode] = {'color': '#' + blend.hex()}
+        colors[name]['default'] = colors[name][data['mode']]
     return json.dumps(data)
 
 
