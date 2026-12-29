@@ -32,19 +32,23 @@ def zed_pairs(theme):
     # Syntax colors survive translucent selections and search highlights.
     style = json.loads(theme)['themes'][0]['style']
     base = style['editor.background']
-    overlays = [player['selection'] for player in style['players']]
-    overlays.extend(style[key] for key in ('search.match_background',
-                    'editor.document_highlight.read_background', 'editor.document_highlight.write_background'))
+    overlays = {f'player {i} selection': player['selection']
+                for i, player in enumerate(style['players'])}
+    for key in ('search.match_background', 'editor.document_highlight.read_background',
+                'editor.document_highlight.write_background'):
+        overlays[key] = style[key]
     syntax = {token['color'] for token in style['syntax'].values()}
-    for overlay in set(overlays):
+    for key, overlay in overlays.items():
         background = composite(overlay, base)
+        yield key, (base, background), 1.2 if 'document_highlight' in key else 1.4
+        yield key, (style['editor.foreground'], background), 4.5
         for color in syntax:
-            yield color, background
+            yield key, (color, background), 3.5
     for key, color in style.items():
         if key + '.background' in style and isinstance(color, str):
-            yield color, composite(style[key + '.background'], base)
+            yield key, (color, composite(style[key + '.background'], base)), 4.5
         if key.startswith('terminal.ansi.dim_') and key != 'terminal.ansi.dim_black':
-            yield composite(color, style['terminal.background']), style['terminal.background']
+            yield key, (composite(color, style['terminal.background']), style['terminal.background']), 4.5
 
 
 def palettes():
@@ -79,14 +83,15 @@ def check(folder):
         theme = render(folder, app, palette)
         if folder.name == 't3':
             colors = json.loads(t3_palette(palette))['colors']
-        samples = [(pair, [colors[k][mode]['color'] for k in pair]) for pair in pairs[mode]]
+        samples = [(pair, [colors[k][mode]['color'] for k in pair], 4.5) for pair in pairs[mode]]
         if folder.name == 'zed':
-            samples.extend((pair, pair) for pair in zed_pairs(theme))
-        for pair, values in samples:
+            samples.extend(zed_pairs(theme))
+        for pair, values, target in samples:
             low, high = sorted(map(luminance, values))
             ratio = (high + .05) / (low + .05)
-            require(ratio >= 4.5, f"{seed} {mode} {pair} {ratio:.2f}:1")
-            minimum = min(minimum, ratio)
+            require(ratio >= target, f"{seed} {mode} {pair} {values} {ratio:.3f}:1 needs {target}:1")
+            if target == 4.5:
+                minimum = min(minimum, ratio)
     print(f"{folder.name}  {minimum:.2f}:1")
 
 

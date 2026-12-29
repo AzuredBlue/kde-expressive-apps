@@ -8,6 +8,8 @@ reload = "Automatic"
 manual = "Choose KDE Expressive in the theme selector."
 decorative = ["color0", "outline", "outline_variant"]
 contrast = [
+  ["secondary", "surface"],
+  ["tertiary", "surface"],
   ["on_surface", "surface"],
   ["on_surface_variant", "surface"],
   ["primary", "surface_container"],
