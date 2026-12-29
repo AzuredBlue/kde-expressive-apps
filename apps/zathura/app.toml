@@ -6,9 +6,13 @@ output = "config/zathura/kde-expressive.zathurarc"
 format = "text"
 reload = "Reopen"
 manual = "Include kde-expressive.zathurarc."
+decorative = ["color4"] # see-through search highlight
 contrast = [
   ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
   ["on_primary", "primary"],
+  ["on_error", "error"],
+  ["surface", "color3"],
   ["on_secondary_container", "secondary_container"],
 ]
 activation = "settings"
