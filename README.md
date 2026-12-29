@@ -46,6 +46,7 @@ Some apps change color right away. Others need a small step.
 | Dunst | Run `dunstctl reload` |
 | mako | Run `makoctl reload` |
 | Vim | Do the [one-time setup](#vim), then reopen Vim |
+| Meld | Do the [one-time setup](#meld), then reopen Meld |
 | Vesktop, Vencord | Turn on KDE Expressive under Vencord → Themes → Local Themes, then reload Discord |
 | fuzzel, rofi | Open it again |
 | tana | Close it, then open it again |
@@ -107,6 +108,10 @@ colorscheme kde-expressive
 ```
 
 If your `vimrc` is in `~/.config/vim`, put `set runtimepath^=~/.vim` above them. Remove the lines again if you turn Vim off.
+
+### Meld
+
+Open **Preferences** and choose **KDE Expressive** as the color scheme.
 
 ### Terminals and terminal tools
 

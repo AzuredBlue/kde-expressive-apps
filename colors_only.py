@@ -115,6 +115,11 @@ LINES = {
     'mako/kde-expressive.conf': (
         rf'\[urgency=critical\]|(?:(?:background|text|border)-color=|progress-color=source ){HEX}'
     ),
+    'data/gtksourceview-4/styles/kde-expressive.xml': (
+        r'<\?xml version="1\.0" encoding="UTF-8"\?>|</style-scheme>|'
+        r'<style-scheme id="kde-expressive" name="KDE Expressive" version="1\.0">|'
+        rf'<style name="[a-z:-]+"(?: (?:foreground|background|line-background)="(?:{HEX}|#rgba\(128, 128, 128, 0\.\d\d\))")+(?: bold="true")?/>'
+    ),
     'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
     'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',

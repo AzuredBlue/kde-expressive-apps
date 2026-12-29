@@ -171,8 +171,11 @@ def matugen(config, palette):
     subprocess.run(command, input=palette, text=True, timeout=15, check=True)
 
 
-def t3_palette(palette):
-    # T3 uses opaque blends for hover, selection and status backgrounds.
+TINTED = ('t3', 'meld')
+
+
+def tint_palette(palette):
+    # Opaque blends for hover, selection, status and changed-line backgrounds.
     data = json.loads(palette)
     colors = data['colors']
     for name, top, base, light, dark in (
@@ -182,6 +185,9 @@ def t3_palette(palette):
         ('warning_tint', 'color3', 'surface', 12, 12),
         ('update_tint', 'primary', 'surface', 12, 12),
         ('match_tint', 'color3', 'surface', 30, 30),
+        ('insert_tint', 'color2', 'surface', 12, 12),
+        ('replace_tint', 'color4', 'surface', 12, 12),
+        ('inline_tint', 'color4', 'surface', 30, 25),
     ):
         colors[name] = {}
         for mode, amount in (('light', light), ('dark', dark)):
@@ -193,8 +199,8 @@ def t3_palette(palette):
 
 
 def render(folder, app, palette):
-    if folder.name == 't3':
-        palette = t3_palette(palette)
+    if folder.name in TINTED:
+        palette = tint_palette(palette)
     with tempfile.TemporaryDirectory() as work:
         config = Path(work) / 'config.toml'
         template = json.dumps(str(folder / 'template'), ensure_ascii=False)

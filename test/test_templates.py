@@ -51,6 +51,7 @@ class Templates(unittest.TestCase):
             'vim': 'highlight Normal cterm=NONE gui=NONE guifg=#ffffff guibg=#000000 | !echo unsafe',
             'dunst': 'script = /tmp/unsafe',
             'mako': 'on-button-left=exec unsafe',
+            'meld': '<!ENTITY x SYSTEM "file:///tmp/unsafe">',
             'obs': 'QWidget { background: url(file:///tmp/image); }',
             'vesktop': '@import url(https://example.invalid);',
             'vencord': 'body { background: url(file:///tmp/image); }',
@@ -73,8 +74,8 @@ class Templates(unittest.TestCase):
         }
         fixture = json.loads((catalog.HERE / 'test/palettes.json').read_text())
         values = next(iter(fixture['samples'].values()))['dark']
-        palette = json.dumps(dict(is_dark_mode=True, colors={
-            k: {'default': {'color': v}} for k, v in zip(fixture['roles'], values)}))
+        palette = json.dumps(dict(mode='dark', is_dark_mode=True, colors={
+            k: {mode: {'color': v} for mode in ('light', 'dark', 'default')} for k, v in zip(fixture['roles'], values)}))
         for key, extra in cases.items():
             with self.subTest(key=key), tempfile.TemporaryDirectory() as work:
                 folder = shutil.copytree(catalog.HERE / 'apps' / key, Path(work) / key)
@@ -94,6 +95,10 @@ class Templates(unittest.TestCase):
         for output, lines in {
             'config/mako/kde-expressive.conf': ['include=~/other', 'text-color=#aabbccdd', '[mode=quiet]', 'icon-path=/tmp'],
             'config/dunst/dunstrc.d/90-kde-expressive.conf': ['[global]', 'dmenu = "sh"', 'background = "#aabbcc" # x', '[play_sound]'],
+            'data/gtksourceview-4/styles/kde-expressive.xml': [
+                '<style-scheme id="kde-expressive" name="KDE Expressive" version="1.0" parent-scheme="other">',
+                '<style name="text" use-style="other"/>', '<style name="text" background="#aabbcc"/><x/>',
+                '<!DOCTYPE x SYSTEM "file:///tmp/x">', '<style name="text" background="#rgba(0, 0, 0, 1)"/>'],
             'vim/colors/kde-expressive.vim': ['source /tmp/x', "let g:colors_name = system('id')", 'set shell=sh',
                                               'highlight Normal cterm=NONE gui=underline guifg=NONE guibg=NONE',
                                               'highlight! link Normal Error'],

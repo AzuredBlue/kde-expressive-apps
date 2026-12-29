@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 root = Path(__file__).resolve().parent
 home = tempfile.TemporaryDirectory()
 os.environ.update(HOME=home.name, XDG_CONFIG_HOME=home.name+'/config', XDG_DATA_HOME=home.name+'/data')
-from catalog import read_app, render, require, t3_palette
+from catalog import TINTED, read_app, render, require, tint_palette
 
 # Programs use bright black both as faint text and behind white text, so it has to sit in between.
 FAINT = {frozenset(("color15", "color8")): 2.4}
@@ -85,8 +85,8 @@ def check(folder):
     minimum = 100
     for seed, mode, colors, palette in palettes():
         theme = render(folder, app, palette)
-        if folder.name == 't3':
-            colors = json.loads(t3_palette(palette))['colors']
+        if folder.name in TINTED:
+            colors = json.loads(tint_palette(palette))['colors']
         samples = [(pair, [colors[k][mode]['color'] for k in pair],
                     FAINT.get(frozenset(pair), GREY if 'color8' in pair else 4.5)) for pair in pairs[mode]]
         if folder.name == 'zed':

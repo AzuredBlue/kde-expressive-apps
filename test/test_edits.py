@@ -134,6 +134,7 @@ class Edits(unittest.TestCase):
             'vim': ('.vim/vimrc', 'set number\nset termguicolors\ncolorscheme desert\n'),
             'dunst': ('dunst/dunstrc', '[global]\n    width = 320\n[urgency_low]\n    background = "#222222"  # mine\n    timeout = 4\n'),
             'mako': ('mako/config', '# mine\r\nwidth=360\r\nbackground-color=#223344\r\n\r\n[app-name=Calendar]\r\ntext-color=#ffffff\r\non-button-left=dismiss'),
+            'meld': ('data/gtksourceview-4/styles/mine.xml', '<style-scheme id="mine" name="Mine" version="1.0"/>\n'),
             'obs': ('obs-studio/user.ini', '[General]\nFirstRun=false\n[Appearance]\nTheme=com.obsproject.Yami.Grey\nDensity=2\n'),
             'vesktop': ('vesktop/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
             'vencord': ('Vencord/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
