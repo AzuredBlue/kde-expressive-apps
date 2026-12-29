@@ -1,4 +1,3 @@
-/* Adapted from InioX/matugen-themes (MIT, see LICENSE.matugen-themes) */
 body.kde-expressive {
   --accent: {{colors.color3.default.hex}};
   --accent-overlay: {{colors.inverse_primary.default.hex}};

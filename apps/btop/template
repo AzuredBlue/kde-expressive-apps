@@ -1,4 +1,3 @@
-# Adapted from InioX/matugen-themes (MIT, see LICENSE.matugen-themes)
 theme[main_bg]="{{colors.surface.default.hex}}"
 theme[main_fg]="{{colors.on_surface.default.hex}}"
 theme[title]="{{colors.primary.default.hex}}"

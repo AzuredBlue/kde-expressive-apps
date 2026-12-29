@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+
+import colors_only
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -64,8 +66,11 @@ def read_app(folder):
     template = (folder / 'template').read_text()
     require(not template.startswith('#!') and not re.search(r'<\*(?! (?:if {{is_dark_mode}}|else|endif) \*>)', template),
             "templates may only use color values and a mode conditional")
-    if output.suffix in ('.json', '.toml'):
-        require(app['format'] == output.suffix[1:], "wrong output format")
+    require('{{' not in re.sub(r'{{(?:mode|is_dark_mode|colors\.\w+\.(?:light|dark|default)\.hex)}}', '', template),
+            "unsupported template expression")
+    require(app['format'] == {'.json': 'json', '.toml': 'toml'}.get(output.suffix, 'text'), "wrong output format")
+    require('kde-expressive' in output.name or output.name in ('theme.json', 'package.json'),
+            "use a dedicated theme filename")
     require(app['contrast'] and all(isinstance(pair, list) and len(pair) == 2 and
             all(re.fullmatch(r'\w+', role) for role in pair) for pair in app['contrast']), "invalid contrast pairs")
     seen = set()
@@ -79,13 +84,25 @@ def read_app(folder):
             require(len(Path(spec['file']).parts) >= 3 and Path(spec['file']).parts[1] not in
                     ('systemd', 'environment.d', 'autostart', 'applications', 'kde-expressive', 'kde-expressive-apps'),
                     "expected an app settings file")
-        if spec['method'] == 'environment':
-            require(spec['key'] == 'FZF_DEFAULT_OPTS_FILE' and spec['value'] == '{output}'
+        method, key, value = spec['method'], spec['key'], spec['value']
+        if method == 'environment':
+            require(key == 'FZF_DEFAULT_OPTS_FILE' and value == '{output}' and app['output'] == 'config/fzf/kde-expressive'
                     and file == CONFIG / 'environment.d/90-kde-expressive-fzf.conf', "unsupported environment variable")
-        if spec['method'] == 'toml':
-            require(spec['key'] == 'general.import', "only general.import is supported")
-        if spec['method'] == 'include':
-            require(spec['key'] == 'include' and spec['value'] == output.name, "invalid include")
+        elif method in ('include', 'toml'):
+            suffix, expected = ('.conf', 'include') if method == 'include' else ('.toml', 'general.import')
+            require(key == expected and value == output.name == 'kde-expressive' + suffix
+                    and file.suffix == suffix and file.parent == output.parent, "invalid color include")
+        elif method == 'nested':
+            require(key == 'defaultSettings.customThemesPath' and value == '{folder}' and output.suffix == '.css'
+                    and file == CONFIG / 'heroic/config.json' and output.parent == file.parent / 'themes',
+                    "invalid theme folder")
+        else:
+            require((method == 'ini' and key in ('color_theme', 'General.ApplicationTheme')
+                     and file.suffix in ('.conf', '.cfg')) or
+                    (method == 'json' and key in ('theme', 'colorscheme', 'workbench.colorTheme')
+                     and file.name in ('settings.json', 'tui.json', 'config.json')), "expected a theme setting")
+            require(value in ('KDE Expressive', 'KDEExpressive', 'kde-expressive', '"kde-expressive"', 'kde-expressive.css'),
+                    "invalid theme name")
         seen.add(file)
     return app
 
@@ -134,6 +151,5 @@ def render(folder, app, palette):
                     set(parsed['contributes']) == {'themes'} and
                     all(t['path'] == './package.json' for t in parsed['contributes']['themes']),
                     "only self-contained color themes are supported")
-    if app['format'] == 'toml':
-        tomllib.loads(result)
+    colors_only.validate(app['output'], result)
     return result

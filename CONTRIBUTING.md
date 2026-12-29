@@ -18,3 +18,10 @@
 6. In a disposable profile, test installation, a wallpaper change while open, and removal after picking
    another theme. Attach light and dark screenshots from the same wallpaper and note the app version.
    Reviewers check the rendered files for app-specific behavior before marking a theme tested.
+
+Review the actual setting and destination in the app's documentation. Check that the selected file belongs
+to that app, that detection and process guards match it, and that the setting selects only a theme.
+Inspect both rendered modes for commands, includes, network access, external resources, executable
+extension fields and misleading contrast pairs. Check that the displayed instructions are safe.
+The automated checks limit formats, color declarations and setting keys. They cannot establish what an
+arbitrary app will do with a file. Changes to those limits need a separate shared-code review.
