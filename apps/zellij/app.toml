@@ -7,11 +7,27 @@ format = "text"
 reload = "Automatic. Match your terminal appearance."
 manual = "Set theme to kde-expressive."
 contrast = [
-  ["secondary", "surface"],
-  ["tertiary", "surface"],
-  ["error", "surface"],
   ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
   ["primary", "surface"],
+  ["secondary", "surface"],
+  ["color3", "surface"],
+  ["color4", "surface"],
+  ["error", "surface"],
+  ["on_surface", "surface_container_high"],
+  ["on_surface_variant", "surface_container_high"],
+  ["primary", "surface_container_high"],
+  ["secondary", "surface_container_high"],
+  ["color3", "surface_container_high"],
+  ["color4", "surface_container_high"],
+  ["error", "surface_container_high"],
+  ["color2", "surface"],
+  ["on_surface", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
+  ["secondary", "surface_container_highest"],
+  ["color3", "surface_container_highest"],
+  ["surface", "primary"],
+  ["on_secondary_container", "secondary_container"],
 ]
 activation = "settings"
 

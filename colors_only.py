@@ -152,7 +152,11 @@ LINES = {
         rf'"diagnostic\.[a-z]+" = \{{ underline = \{{ color = "{HEX}", style = "curl" \}} \}}'
     ),
     'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
-    'zellij/themes/kde-expressive.kdl': rf'themes \{{|    kde-expressive \{{|(?:    )?\}}|        (?:fg|bg|black|red|green|yellow|blue|magenta|cyan|white|orange) "{HEX}"',
+    'zellij/themes/kde-expressive.kdl': (
+        r'themes \{|    kde-expressive \{|(?:    )?(?:    )?\}|'
+        r'        (?:(?:text|ribbon|table_cell|list|frame)_(?:un)?selected|ribbon_hover|table_title|frame_highlight|exit_code_(?:success|error)) \{|'
+        rf'            (?:base|background|emphasis_[0-3]) "{HEX}"'
+    ),
     'cava/themes/kde-expressive': rf"\[color\]|gradient = 1|(?:foreground|background|gradient_color_[1-3]) = '{HEX}'",
     'zathura/kde-expressive.zathurarc': rf'set (?:(?:default|statusbar|inputbar|completion|completion-highlight)-(?:fg|bg)|recolor-(?:dark|light)color) "{HEX}"',
     'rofi/kde-expressive.rasi': rf'(?:\*|window|inputbar|num-filtered-rows, textbox-num-sep, num-rows|prompt|element (?:normal|alternate|selected)\.normal) \{{ background-color: {HEX}; text-color: {HEX}; \}}|entry \{{ background-color: {HEX}; text-color: {HEX}; placeholder-color: {HEX}; \}}',
