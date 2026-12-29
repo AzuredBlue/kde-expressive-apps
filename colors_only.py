@@ -140,7 +140,7 @@ LINES = {
     ),
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',
     'foot/kde-expressive.ini': r'\[colors-(?:light|dark)\]|(?:foreground|background|selection-foreground|selection-background|(?:regular|bright)[0-7])=[a-fA-F0-9]{6}',
-    'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|prompt|input|match|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',
+    'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|message|prompt|placeholder|input|match|counter|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',
     'nvim/colors/kde-expressive.vim': (
         r"set background=(?:light|dark)|highlight clear|let g:colors_name = 'kde-expressive'|"
         rf"highlight @?[A-Za-z]+ cterm=(?:NONE|bold|underline) gui=(?:NONE|bold|underline|undercurl) "
