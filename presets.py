@@ -21,7 +21,7 @@ PRESETS = {
 
 def check_overrides(text, key):
     """Do not promise a complete theme when the main config also defines colors."""
-    if key not in ('ghostty', 'foot', 'fuzzel', 'cava'):
+    if key not in ('ghostty', 'foot', 'fuzzel'):
         return
     section = ''
     for raw in text.splitlines():
@@ -35,9 +35,6 @@ def check_overrides(text, key):
         if key == 'ghostty':
             conflict = name in ('background', 'foreground', 'cursor-color', 'palette',
                                 'selection-foreground', 'selection-background')
-        elif key == 'cava':
-            conflict = section == 'color' and (name in ('background', 'foreground', 'gradient',
-                       'horizontal_gradient') or name.startswith(('gradient_color_', 'horizontal_gradient_color_')))
         else:
             conflict = section in ('colors', 'colors-light', 'colors-dark')
         if conflict:

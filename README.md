@@ -44,7 +44,7 @@ be edited safely, the installer skips the app and prints the manual step.
   in `user.json` and the existing boot cache. Only pending colors start a user service.
   It waits for tana to exit or retries Kisetsu every five minutes and resumes after login. Choosing your own accent pauses tracking. Turn the option off and
   back on to follow the wallpaper again. For removal, start Kisetsu and close tana first.
-- **Ghostty, foot, fuzzel and cava** skip activation if the main config already defines
+- **Ghostty, foot and fuzzel** skip activation if the main config already defines
   conflicting colors. Comment out those settings first if you want the wallpaper palette.
 - **Zellij** uses the terminal background for some overlays. Use a matching light or dark terminal
   to keep them readable. **tmux** styles the status bar, borders and prompts. Your terminal controls

@@ -194,15 +194,19 @@ class Edits(unittest.TestCase):
         for key, text in [('foot', '[colors-dark]\nbackground=ff0000'),
                           ('foot', '[colors-light]\nregular1=ffee11'),
                           ('fuzzel', '[colors]\nbackground=ff0000ff'),
-                          ('ghostty', 'background = #ff0000'),
-                          ('cava', "[color]\nbackground = '#ff0000'")]:
+                          ('ghostty', 'background = #ff0000')]:
             with self.subTest(key=key):
                 spec = dict(method='preset', key=key, value='/tmp/example')
                 with self.assertRaisesRegex(ValueError, 'explicit'):
                     edit(text, spec)
                 initial = '# example\n'
                 active, undo = edit(initial, spec)
-                if key == 'cava':
-                    text = text.split('\n', 1)[1]
                 restored, _ = edit(active + text, spec, undo)
                 self.assertIn(text, restored)
+
+    def test_cava_theme_takes_precedence(self):
+        spec = dict(method='preset', key='cava', value='kde-expressive')
+        original = "[color]\n; previous palette\ntheme = 'none'\nbackground = '#ff0000'\n"
+        active, undo = edit(original, spec)
+        self.assertEqual(active, original.replace("'none'", "'kde-expressive'"))
+        self.assertEqual(edit(active, spec, undo)[0], original)
