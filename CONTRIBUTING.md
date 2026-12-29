@@ -25,3 +25,8 @@ Inspect both rendered modes for commands, includes, network access, external res
 extension fields and misleading contrast pairs. Check that the displayed instructions are safe.
 The automated checks limit formats, color declarations and setting keys. They cannot establish what an
 arbitrary app will do with a file. Changes to those limits need a separate shared-code review.
+
+For apps that load themes as commands, `preset` selects a fixed directive from `presets.py`.
+The app ID, settings file and theme path must match. Review new selectors and full-line patterns
+in `colors_only.py` separately. Reject extra commands, separators, imports and arbitrary options.
+Add a hostile example to `test/test_templates.py` for each new format.

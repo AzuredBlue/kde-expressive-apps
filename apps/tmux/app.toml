@@ -1,0 +1,21 @@
+name = "tmux"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["tmux", "config/tmux"]
+output = "config/tmux/kde-expressive.tmux"
+format = "text"
+reload = "Restart the tmux server"
+manual = "Source kde-expressive.tmux in tmux.conf."
+contrast = [
+  ["on_surface_variant", "surface"],
+  ["on_surface", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/tmux/tmux.conf"
+key = "tmux"
+value = "kde-expressive"

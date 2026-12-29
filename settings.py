@@ -2,6 +2,7 @@
 import json
 import re
 import tomllib
+from presets import edit_preset
 
 
 def unique(items):
@@ -222,6 +223,22 @@ def toml_edit(text, key, value, undo):
 
 def edit(text, spec, undo=None):
     method, key, value = (spec[k] for k in ('method', 'key', 'value'))
+    if method == 'preset':
+        if key == 'yazi':
+            tomllib.loads(text)
+            changes = {}
+            for mode in (('light', 'dark') if undo else ('dark', 'light')):
+                if undo and mode not in undo:
+                    continue
+                text, record = line_edit(text, 'ini', 'flavor.' + mode, '"kde-expressive"',
+                                         undo.get(mode) if undo else None)
+                if record:
+                    changes[mode] = record
+            tomllib.loads(text)
+            return text, changes
+        if key == 'cava':
+            return line_edit(text, 'ini', 'color.theme', "'kde-expressive'", undo)
+        return edit_preset(text, key, value, undo)
     if method in ('json', 'nested'):
         return json_edit(text, key.split('.') if method == 'nested' else [key], value, undo)
     if method == 'toml':

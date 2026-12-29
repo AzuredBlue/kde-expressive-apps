@@ -73,6 +73,15 @@ def prepare(app, output):
             require(not file.exists() and os.getenv(spec['key']) in (None, '', str(output)), "keeping your custom environment variable")
             require(not any(c in str(output) for c in '$"\\\n'), "unsupported environment path")
             spec['value'] = '"' + str(output) + '"'
+        if spec['method'] == 'preset':
+            spec['value'] = str(output)
+            legacy = {'tmux': '.tmux.conf', 'wezterm': '.wezterm.lua'}.get(spec['key'])
+            if legacy:
+                require(not (Path.home() / legacy).exists(), f'keeping existing ~/{legacy}')
+            if spec['key'] == 'ghostty':
+                require(not link.with_suffix('.ghostty').exists(), 'keeping existing config.ghostty')
+            if spec['key'] == 'neovim':
+                require(not link.with_suffix('.vim').exists(), 'use colorscheme kde-expressive in init.vim')
         check_file(file)
         before = read(file)
         after, undo = edit(before, spec)

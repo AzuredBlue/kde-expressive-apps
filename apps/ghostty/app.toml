@@ -1,0 +1,20 @@
+name = "Ghostty"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["ghostty", "config/ghostty"]
+output = "config/ghostty/themes/kde-expressive"
+format = "text"
+reload = "Reopen"
+manual = "Set theme to kde-expressive."
+contrast = [
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/ghostty/config"
+key = "ghostty"
+value = "kde-expressive"

@@ -17,7 +17,11 @@ A dash marks an unavailable choice. An existing theme file we didn't create stay
 
 | Apps | When the colors change |
 |---|---|
-| Zed, kitty, Alacritty | Automatically |
+| Zed, kitty, Alacritty, Zellij | Automatically |
+| Ghostty, WezTerm, foot, Neovim, Helix, Yazi, Zathura | Reopen the app |
+| rofi, fuzzel | Next launch |
+| tmux | Next server start, or source the generated file in the existing server |
+| cava | Press `c` or reopen |
 | btop, Prism Launcher, micro, OpenCode, Heroic | Reopen the app |
 | VS Code and VSCodium | Register once as described below, then reload the window or reopen |
 | fzf | Log out and back in once, then run fzf again |
@@ -40,7 +44,15 @@ be edited safely, the installer skips the app and prints the manual step.
   in `user.json` and the existing boot cache. Only pending colors start a user service.
   It waits for tana to exit or retries Kisetsu every five minutes and resumes after login. Choosing your own accent pauses tracking. Turn the option off and
   back on to follow the wallpaper again. For removal, start Kisetsu and close tana first.
+- **Zellij** uses the terminal background for some overlays. Use a matching light or dark terminal
+  to keep them readable. **tmux** styles the status bar, borders and prompts. Your terminal controls
+  shell colors. **Zathura** changes document colors only when you have enabled recoloring.
+- **WezTerm** supports a new config or one ending in `return config`. The installer skips legacy
+  `~/.wezterm.lua`, `~/.tmux.conf`, Neovim's `init.vim` and Ghostty's alternative `config.ghostty`
+  to avoid adding a competing config. **Yazi** selects the same flavor in light and dark modes.
 - **Heroic** is community support. Only the changelog was visible during visual testing.
+- Obsidian needs a vault-specific destination and selection. Telegram requires importing a theme
+  into a signed-in profile. Neither is included.
 - Discord mods are omitted because the chat interface could not be verified without signing in.
   bat requires a compiled syntax and theme cache. A separate theme file alone did not work.
 

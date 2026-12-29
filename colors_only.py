@@ -11,6 +11,12 @@ inactive_tab_foreground inactive_tab_background scrollbar_handle_color scrollbar
 
 
 def validate(output, result):
+    if pattern := LINES.get(output.removeprefix("config/")):
+        if output.endswith(".toml"):
+            tomllib.loads(result)
+        if all(re.fullmatch(pattern, line) for line in result.removesuffix("\n").split("\n")):
+            return
+        raise ValueError(f"{output}: unsupported color directive")
     if output.endswith('.json'):
         return  # structured theme data, checked separately
     if output.endswith('.toml'):
@@ -44,3 +50,20 @@ def validate(output, result):
         if all(re.fullmatch(rf'color-link [a-z.-]+ "{HEX}(?:,{HEX})?"', line) for line in result.splitlines()):
             return
     raise ValueError(f"{output}: expected only supported color declarations")
+
+
+# Full lines only. These files double as app configuration or editor commands.
+LINES = {
+    'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
+    'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
+    'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',
+    'foot/kde-expressive.ini': r'\[colors-(?:light|dark)\]|(?:foreground|background|selection-foreground|selection-background|(?:regular|bright)[0-7])=[a-fA-F0-9]{6}',
+    'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|prompt|input|match|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',
+    'nvim/colors/kde-expressive.vim': rf'highlight (?:Normal|NormalFloat|LineNr|StatusLine|Visual|Search|Comment|String|Function|Keyword|Statement|Type|Identifier|Constant|Special|PreProc) guifg={HEX} guibg={HEX}',
+    'helix/themes/kde-expressive.toml': rf'"[a-z.]+" = \{{ fg = "{HEX}", bg = "{HEX}" \}}',
+    'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
+    'zellij/themes/kde-expressive.kdl': rf'themes \{{|    kde-expressive \{{|(?:    )?\}}|        (?:fg|bg|black|red|green|yellow|blue|magenta|cyan|white|orange) "{HEX}"',
+    'cava/themes/kde-expressive': rf"\[color\]|gradient = 1|(?:foreground|background|gradient_color_[1-3]) = '{HEX}'",
+    'zathura/kde-expressive.zathurarc': rf'set (?:(?:default|statusbar|inputbar|completion|completion-highlight)-(?:fg|bg)|recolor-(?:dark|light)color) "{HEX}"',
+    'rofi/kde-expressive.rasi': rf'(?:\*|window|inputbar|entry|prompt|element (?:normal|alternate|selected)\.normal) \{{ background-color: {HEX}; text-color: {HEX}; \}}',
+}

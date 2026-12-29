@@ -1,0 +1,20 @@
+name = "WezTerm"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["wezterm", "config/wezterm"]
+output = "config/wezterm/colors/kde-expressive.toml"
+format = "toml"
+reload = "Reopen"
+manual = "Set color_scheme to kde-expressive in your Lua config."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/wezterm/wezterm.lua"
+key = "wezterm"
+value = "kde-expressive"

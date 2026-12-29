@@ -1,0 +1,21 @@
+name = "Zathura"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["zathura", "config/zathura"]
+output = "config/zathura/kde-expressive.zathurarc"
+format = "text"
+reload = "Reopen"
+manual = "Include kde-expressive.zathurarc."
+contrast = [
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/zathura/zathurarc"
+key = "zathura"
+value = "kde-expressive"

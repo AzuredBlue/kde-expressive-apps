@@ -1,0 +1,22 @@
+name = "Zellij"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["zellij", "config/zellij"]
+output = "config/zellij/themes/kde-expressive.kdl"
+format = "text"
+reload = "Automatic. Match your terminal appearance."
+manual = "Set theme to kde-expressive."
+contrast = [
+  ["secondary", "surface"],
+  ["tertiary", "surface"],
+  ["error", "surface"],
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/zellij/config.kdl"
+key = "zellij"
+value = "kde-expressive"

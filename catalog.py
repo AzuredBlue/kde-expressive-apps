@@ -8,6 +8,7 @@ import tempfile
 import tomllib
 
 import colors_only
+from presets import PRESETS
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,16 +75,17 @@ def read_app(folder):
     template = (folder / 'template').read_text()
     require(not template.startswith('#!') and not re.search(r'<\*(?! (?:if {{is_dark_mode}}|else|endif) \*>)', template),
             "templates may only use color values and a mode conditional")
-    require('{{' not in re.sub(r'{{(?:mode|is_dark_mode|colors\.\w+\.(?:light|dark|default)\.hex)}}', '', template),
+    require('{{' not in re.sub(r'{{(?:mode|is_dark_mode|colors\.\w+\.(?:light|dark|default)\.hex(?:_stripped)?)}}', '', template),
             "unsupported template expression")
     require(app['format'] == {'.json': 'json', '.toml': 'toml'}.get(output.suffix, 'text'), "wrong output format")
-    require('kde-expressive' in output.name or output.name in ('theme.json', 'package.json'),
+    require(app['output'] == 'config/yazi/flavors/kde-expressive.yazi/flavor.toml' or
+            'kde-expressive' in output.name or output.name in ('theme.json', 'package.json'),
             "use a dedicated theme filename")
     require(app['contrast'] and all(isinstance(pair, list) and len(pair) == 2 and
             all(re.fullmatch(r'\w+', role) for role in pair) for pair in app['contrast']), "invalid contrast pairs")
     seen = set()
     for spec in app.get('settings', []):
-        require(set(spec) == {'method', 'file', 'key', 'value'} and spec['method'] in ('json', 'nested', 'toml', 'ini', 'include', 'environment'),
+        require(set(spec) == {'method', 'file', 'key', 'value'} and spec['method'] in ('json', 'nested', 'toml', 'ini', 'include', 'environment', 'preset'),
                 "unknown settings method")
         file = path(spec['file'], settings=True)
         require(file != output and file not in seen and re.fullmatch(r'[\w-]+(?:\.[\w-]+)?', spec['key'])
@@ -93,7 +95,11 @@ def read_app(folder):
                     ('systemd', 'environment.d', 'autostart', 'applications', 'kde-expressive', 'kde-expressive-apps'),
                     "expected an app settings file")
         method, key, value = spec['method'], spec['key'], spec['value']
-        if method == 'environment':
+        if method == 'preset':
+            require(key == folder.name and key in PRESETS and value == 'kde-expressive' and
+                    (spec['file'], app['output']) == tuple('config/' + p for p in PRESETS[key][:2]),
+                    'invalid theme selector')
+        elif method == 'environment':
             require(key == 'FZF_DEFAULT_OPTS_FILE' and value == '{output}' and app['output'] == 'config/fzf/kde-expressive'
                     and file == CONFIG / 'environment.d/90-kde-expressive-fzf.conf', "unsupported environment variable")
         elif method in ('include', 'toml'):

@@ -1,0 +1,20 @@
+name = "fuzzel"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["fuzzel", "config/fuzzel"]
+output = "config/fuzzel/kde-expressive.ini"
+format = "text"
+reload = "Reopen"
+manual = "Include kde-expressive.ini in the main section."
+contrast = [
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/fuzzel/fuzzel.ini"
+key = "fuzzel"
+value = "kde-expressive"

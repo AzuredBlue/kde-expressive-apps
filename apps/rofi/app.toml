@@ -1,0 +1,21 @@
+name = "rofi"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["rofi", "config/rofi"]
+output = "config/rofi/kde-expressive.rasi"
+format = "text"
+reload = "Reopen"
+manual = "Import kde-expressive.rasi after the existing theme."
+contrast = [
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/rofi/config.rasi"
+key = "rofi"
+value = "kde-expressive"

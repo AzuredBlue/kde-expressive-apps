@@ -1,0 +1,22 @@
+name = "Yazi"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["yazi", "config/yazi"]
+output = "config/yazi/flavors/kde-expressive.yazi/flavor.toml"
+format = "toml"
+reload = "Reopen"
+manual = "Choose kde-expressive for both flavors."
+contrast = [
+  ["on_surface_variant", "surface"],
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/yazi/theme.toml"
+key = "yazi"
+value = "kde-expressive"

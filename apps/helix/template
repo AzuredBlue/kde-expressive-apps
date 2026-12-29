@@ -1,0 +1,16 @@
+"ui.background" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.text" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.statusline" = { fg = "{{colors.on_primary.default.hex}}", bg = "{{colors.primary.default.hex}}" }
+"ui.selection" = { fg = "{{colors.on_secondary_container.default.hex}}", bg = "{{colors.secondary_container.default.hex}}" }
+"ui.cursor" = { fg = "{{colors.on_primary.default.hex}}", bg = "{{colors.primary.default.hex}}" }
+"ui.linenr" = { fg = "{{colors.on_surface_variant.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.linenr.selected" = { fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.popup" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.menu" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"ui.menu.selected" = { fg = "{{colors.on_secondary_container.default.hex}}", bg = "{{colors.secondary_container.default.hex}}" }
+"comment" = { fg = "{{colors.on_surface_variant.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"keyword" = { fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"string" = { fg = "{{colors.tertiary.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"function" = { fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"type" = { fg = "{{colors.secondary.default.hex}}", bg = "{{colors.surface.default.hex}}" }
+"constant" = { fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface.default.hex}}" }

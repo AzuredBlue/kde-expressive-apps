@@ -1,0 +1,19 @@
+name = "foot"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["foot", "config/foot"]
+output = "config/foot/kde-expressive.ini"
+format = "text"
+reload = "Reopen"
+manual = "Include kde-expressive.ini in the main section."
+contrast = [
+  ["on_surface", "surface"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/foot/foot.ini"
+key = "foot"
+value = "kde-expressive"

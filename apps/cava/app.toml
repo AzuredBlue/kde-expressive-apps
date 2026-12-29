@@ -1,0 +1,21 @@
+name = "cava"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["cava", "config/cava"]
+output = "config/cava/themes/kde-expressive"
+format = "text"
+reload = "Reopen"
+manual = "Set theme to kde-expressive under color."
+contrast = [
+  ["secondary", "surface"],
+  ["tertiary", "surface"],
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/cava/config"
+key = "cava"
+value = "kde-expressive"

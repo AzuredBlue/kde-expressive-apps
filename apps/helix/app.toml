@@ -1,0 +1,24 @@
+name = "Helix"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["helix", "config/helix"]
+output = "config/helix/themes/kde-expressive.toml"
+format = "toml"
+reload = "Reopen"
+manual = "Set theme to kde-expressive."
+contrast = [
+  ["secondary", "surface"],
+  ["tertiary", "surface"],
+  ["on_surface_variant", "surface"],
+  ["on_surface", "surface"],
+  ["primary", "surface"],
+  ["on_primary", "primary"],
+  ["on_secondary_container", "secondary_container"],
+]
+activation = "settings"
+
+[[settings]]
+method = "preset"
+file = "config/helix/config.toml"
+key = "helix"
+value = "kde-expressive"

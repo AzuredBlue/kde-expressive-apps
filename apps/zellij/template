@@ -1,0 +1,15 @@
+themes {
+    kde-expressive {
+        fg "{{colors.on_surface.default.hex}}"
+        bg "{{colors.surface.default.hex}}"
+        black "{{colors.surface.default.hex}}"
+        red "{{colors.error.default.hex}}"
+        green "{{colors.primary.default.hex}}"
+        yellow "{{colors.tertiary.default.hex}}"
+        blue "{{colors.primary.default.hex}}"
+        magenta "{{colors.secondary.default.hex}}"
+        cyan "{{colors.tertiary.default.hex}}"
+        white "{{colors.on_surface.default.hex}}"
+        orange "{{colors.primary.default.hex}}"
+    }
+}
