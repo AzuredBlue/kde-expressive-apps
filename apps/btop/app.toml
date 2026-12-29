@@ -6,7 +6,7 @@ output = "config/btop/themes/kde-expressive.theme"
 format = "text"
 reload = "Reopen"
 manual = "Choose kde-expressive under Options → Color theme."
-decorative = ["error_container", "outline", "outline_variant", "primary_container", "secondary_container", "tertiary_container"]
+decorative = ["error_container", "outline", "outline_variant", "primary_container"]
 contrast = [
   ["on_surface", "surface"],
   ["on_primary", "primary"],
@@ -16,6 +16,7 @@ contrast = [
   ["error", "surface"],
   ["secondary", "surface"],
   ["tertiary", "surface"],
+  ["on_secondary_container", "secondary_container"],
 ]
 close = ["btop"]
 activation = "settings"
