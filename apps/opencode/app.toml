@@ -5,7 +5,7 @@ detect = ["opencode", "config/opencode"]
 output = "config/opencode/themes/kde-expressive.json"
 format = "json"
 reload = "Automatic"
-manual = "Choose kde-expressive with /theme."
+manual = "Choose kde-expressive with /themes."
 decorative = ["outline_variant"]
 contrast = [
   ["on_surface", "surface"],
@@ -42,11 +42,10 @@ contrast = [
   ["error", "surface_container_high"],
   ["on_primary", "primary"],
 ]
-close = ["opencode"]
 activation = "settings"
 
 [[settings]]
-method = "json"
-file = "config/opencode/tui.json"
-key = "theme"
+method = "nested"
+file = "config/opencode/cli.json"
+key = "theme.name"
 value = "kde-expressive"

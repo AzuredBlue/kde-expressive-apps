@@ -252,6 +252,76 @@ class Edits(unittest.TestCase):
             manage.disable(folder, manage.load(folder))
             remove.assert_called_once_with('codium')
 
+    def test_opencode_keeps_other_settings(self):
+        folder = catalog.HERE / 'apps/opencode'
+        app = catalog.read_app(folder)
+        file = self.root / 'opencode/cli.json'
+        file.parent.mkdir()
+        self.enterContext(patch.dict('os.environ', XDG_STATE_HOME=str(self.root / 'state')))
+        full = '{\n  // mine\n  "theme": {\n    "name": "osaka-jade",\n    "mode": "dark"\n  },\n  "mouse": true,\n}\n'
+        for text in (full, '{\n  "theme": {"mode": "light"}\n}', '{\n  "mouse": true\n}', '{}', None):
+            with self.subTest(text):
+                file.unlink(missing_ok=True)
+                if text:
+                    file.write_text(text)
+                manage.update(folder, app, '', setup=True)
+                self.assertIn('"kde-expressive"', file.read_text())
+                manage.update(folder, app, '', setup=True)  # a second run changes nothing
+                changed = file.read_text().replace('true', 'false')
+                file.write_text(changed)
+                manage.disable(folder, manage.load(folder))
+                self.assertEqual(file.read_text() if file.exists() else None, text and text.replace('true', 'false'))
+        for old in (file.with_name('tui.json'), self.root / 'state/opencode/kv.json'):
+            old.parent.mkdir(parents=True, exist_ok=True)
+            old.write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'OpenCode 2'):
+                manage.update(folder, app, '', setup=True)
+            self.assertFalse(file.exists())
+            old.unlink()
+
+    def test_opencode_from_the_first_version(self):
+        folder = catalog.HERE / 'apps/opencode'
+        app = catalog.read_app(folder)
+        tui = self.root / 'opencode/tui.json'
+        cli = tui.with_name('cli.json')
+        tui.parent.mkdir()
+        spec = dict(method='json', file='config/opencode/tui.json', key='theme', value='kde-expressive')
+        output = catalog.path(app['output'])
+        ours, jade = '{"theme":{"name":"kde-expressive"},"mouse":true}', '{"theme":{"name":"osaka-jade"},"mouse":true}'
+
+        def first(text, settings):
+            tui.write_text(edit(text, spec)[0])
+            record = dict(spec=spec, target=str(tui), undo=edit(text, spec)[1], existed=True)
+            output.parent.mkdir(exist_ok=True)
+            output.write_text('{}')
+            manage.write(manage.journal(folder), json.dumps(dict(
+                phase='active', output=app['output'], directories=[], close=['opencode'], edits=[record],
+                hash=manage.digest('{}'))))
+            cli.unlink(missing_ok=True)
+            if settings:
+                cli.write_text(settings)
+
+        for text, settings, after in (('{"theme":"nord"}', ours, '{"theme":{"name":"nord"},"mouse":true}'),
+                                      ('{"other":1}', ours, '{"mouse":true}'),
+                                      ('{"theme":"nord"}', jade, jade)):
+            for again in (False, True):
+                with self.subTest(text=text, settings=settings, again=again):
+                    first(text, settings)
+                    manage.update(folder, app, '')
+                    self.assertEqual(cli.read_text(), settings)
+                    if again:
+                        manage.update(folder, app, '', setup=True)
+                        self.assertEqual(tui.read_text(), text)
+                        self.assertEqual(json.loads(cli.read_text())['theme'], {'name': 'kde-expressive'})
+                    with patch('manage.running', lambda state: bool(state.get('close'))):
+                        manage.disable(folder, manage.load(folder))
+                    self.assertEqual((tui.read_text(), cli.read_text()), (text, after))
+        # Without cli.json this is still version 1. Nothing to move yet.
+        first('{"theme":"nord"}', None)
+        manage.update(folder, app, '', setup=True)
+        self.assertEqual(json.loads(tui.read_text())['theme'], 'kde-expressive')
+        self.assertFalse(cli.exists())
+
     def test_explicit_colors_are_kept(self):
         for key, text in [('foot', '[colors-dark]\nbackground=ff0000'),
                           ('foot', '[colors-light]\nregular1=ffee11'),

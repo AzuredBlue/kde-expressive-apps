@@ -12,6 +12,7 @@ from catalog import STATE, path, render, require, running
 from settings import edit
 
 JOURNALS = STATE / "choices"
+OPENCODE = 'config/opencode/cli.json'
 
 
 def read(file):
@@ -47,7 +48,23 @@ def journal(folder):
 
 
 def load(folder):
-    return json.loads(read(journal(folder)) or 'null')
+    state = json.loads(read(journal(folder)) or 'null')
+    if state and folder.name == 'opencode':
+        adopt_opencode(state)
+    return state
+
+
+def adopt_opencode(state):
+    """Older versions set the theme in tui.json. OpenCode 2 copies that into cli.json once."""
+    state['close'] = []
+    if [record['spec']['file'] for record in state['edits']] != ['config/opencode/tui.json']:
+        return
+    file = path(OPENCODE, settings=True).resolve()
+    spec = dict(method='nested', file=OPENCODE, key='theme.name', value='kde-expressive')
+    if edit(read(file), spec)[0] == read(file):  # the copied value is ours too
+        old = state['edits'][0]['undo'].get('old')
+        undo = dict(old=old) if old else dict(insert='"theme": {"name": "kde-expressive"}', parent=True)
+        state['edits'].append(dict(spec=spec, target=str(file), undo=undo, existed=True))
 
 
 def conflict(output, state):
@@ -83,6 +100,11 @@ def prepare(app, output):
                 require(not link.with_suffix('.ghostty').exists(), 'keeping existing config.ghostty')
             if spec['key'] == 'neovim':
                 require(not link.with_suffix('.vim').exists(), 'use colorscheme kde-expressive in init.vim')
+        if spec['file'] == OPENCODE and not file.exists():
+            # OpenCode 2 copies version 1 settings into this file, but only while it does not exist.
+            old = Path(os.getenv('XDG_STATE_HOME') or Path.home() / '.local/state') / 'opencode/kv.json'
+            require(not old.exists() and not link.with_name('tui.json').exists(),
+                    'pick any theme once with /themes in OpenCode 2, then rerun install.sh')
         check_file(file)
         before = read(file)
         after, undo = edit(before, spec)
@@ -146,6 +168,10 @@ def update(folder, app, palette, setup=False):
     if state and state['phase'] != 'active':
         require(setup, "interrupted change, rerun install.sh")
         disable(folder, state)
+        state = None
+    if (state and setup and folder.name == 'opencode' and path(OPENCODE, settings=True).exists() and
+            [record['spec']['file'] for record in state['edits']] not in ([], [OPENCODE])):
+        disable(folder, state)  # turned on for version 1, start again with the version 2 file
         state = None
     if not state and not setup:
         return

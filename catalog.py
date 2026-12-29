@@ -127,6 +127,9 @@ def read_app(folder):
             require(folder.name == 'obs' and spec['file'] == 'config/obs-studio/user.ini' and
                     app['output'] == 'config/obs-studio/themes/kde-expressive.ovt' and
                     value == 'org.kdeexpressive.Yami', "invalid OBS theme")
+        elif key == 'theme.name':
+            require(folder.name == 'opencode' and method == 'nested' and value == 'kde-expressive' and
+                    spec['file'] == 'config/opencode/cli.json', "invalid OpenCode theme")
         elif method == 'nested':
             require(key == 'defaultSettings.customThemesPath' and value == '{folder}' and output.suffix == '.css'
                     and file == CONFIG / 'heroic/config.json' and output.parent == file.parent / 'themes',
@@ -135,7 +138,7 @@ def read_app(folder):
             require((method == 'ini' and key in ('color_theme', 'General.ApplicationTheme')
                      and file.suffix in ('.conf', '.cfg')) or
                     (method == 'json' and key in ('theme', 'colorscheme', 'color_scheme', 'workbench.colorTheme', 'themeFile')
-                     and file.name in ('settings.json', 'tui.json', 'config.json', 'Preferences.sublime-settings')), "expected a theme setting")
+                     and file.name in ('settings.json', 'config.json', 'Preferences.sublime-settings')), "expected a theme setting")
             require(value in ('KDE Expressive', 'KDEExpressive', 'kde-expressive', '"kde-expressive"', 'kde-expressive.css',
                               'kde-expressive.sublime-color-scheme', 'kde-expressive.json'),
                     "invalid theme name")
