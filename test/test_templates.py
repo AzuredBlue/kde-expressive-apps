@@ -9,6 +9,15 @@ import catalog
 
 
 class Templates(unittest.TestCase):
+    def test_vscode_status_bar(self):
+        # Without a folder VS Code otherwise supplies purple behind our text.
+        for name in ('vscode', 'codium'):
+            folder = catalog.HERE / 'apps' / name
+            colors = json.loads((folder / 'template').read_text())['colors']
+            for part in ('background', 'foreground'):
+                self.assertEqual(colors['statusBar.noFolder' + part.capitalize()],
+                                 colors['statusBar.' + part])
+
     def test_contrast_coverage(self):
         with tempfile.TemporaryDirectory() as work:
             folder = shutil.copytree(catalog.HERE / 'apps/foot', Path(work) / 'foot')

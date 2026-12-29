@@ -8,6 +8,10 @@ reload = "Reopen"
 manual = "Once per profile, use Developer: Install Extension from Location on the folder containing package.json."
 decorative = ["color0"]
 contrast = [
+  ["on_error", "error"],
+  ["surface", "color3"],
+  ["error", "surface_container_low"],
+  ["color5", "surface_container_low"],
   ["on_surface", "surface"],
   ["on_surface_variant", "surface"],
   ["primary", "surface"],
