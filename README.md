@@ -40,7 +40,7 @@ Some apps change color right away. Others need a small step.
 
 | App | To see new colors |
 |---|---|
-| Alacritty, kitty, Zed, Zellij | Nothing to do |
+| Alacritty, kitty, Sublime Text, Zed, Zellij | Nothing to do |
 | Kisetsu | Nothing to do while it is running |
 | btop, foot, Ghostty, Helix, Heroic, micro, Neovim, OBS Studio, OpenCode, Prism Launcher, WezTerm, Yazi, Zathura | Reopen the app |
 | Dunst | Run `dunstctl reload` |
@@ -112,6 +112,10 @@ If your `vimrc` is in `~/.config/vim`, put `set runtimepath^=~/.vim` above them.
 ### Meld
 
 Open **Preferences** and choose **KDE Expressive** as the color scheme.
+
+### Sublime Text
+
+Only the editor changes color. The sidebar keeps the light or dark look of Sublime Text.
 
 ### Terminals and terminal tools
 

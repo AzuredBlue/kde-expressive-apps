@@ -52,6 +52,7 @@ class Templates(unittest.TestCase):
             'dunst': 'script = /tmp/unsafe',
             'mako': 'on-button-left=exec unsafe',
             'meld': '<!ENTITY x SYSTEM "file:///tmp/unsafe">',
+            'sublime-text': '{"scope": "text", "font_style": "bold"}',
             'obs': 'QWidget { background: url(file:///tmp/image); }',
             'vesktop': '@import url(https://example.invalid);',
             'vencord': 'body { background: url(file:///tmp/image); }',
@@ -99,6 +100,8 @@ class Templates(unittest.TestCase):
                 '<style-scheme id="kde-expressive" name="KDE Expressive" version="1.0" parent-scheme="other">',
                 '<style name="text" use-style="other"/>', '<style name="text" background="#aabbcc"/><x/>',
                 '<!DOCTYPE x SYSTEM "file:///tmp/x">', '<style name="text" background="#rgba(0, 0, 0, 1)"/>'],
+            'config/sublime-text/Packages/User/kde-expressive.sublime-color-scheme': [
+                '"extends": "other",', '"background": "var(x)"', '{"scope": "a", "foreground": "#aabbcc"}, {"command": "exec"}'],
             'vim/colors/kde-expressive.vim': ['source /tmp/x', "let g:colors_name = system('id')", 'set shell=sh',
                                               'highlight Normal cterm=NONE gui=underline guifg=NONE guibg=NONE',
                                               'highlight! link Normal Error'],

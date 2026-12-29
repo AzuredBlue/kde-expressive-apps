@@ -1,0 +1,43 @@
+name = "Sublime Text"
+status = "tested"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["subl", "sublime_text", "config/sublime-text"]
+output = "config/sublime-text/Packages/User/kde-expressive.sublime-color-scheme"
+format = "text"
+reload = "None"
+manual = "Run UI: Select Color Scheme and choose kde-expressive."
+activation = "settings"
+decorative = ["outline", "outline_variant"]
+contrast = [
+  ["on_surface", "surface"],
+  ["on_surface_variant", "surface"],
+  ["color2", "surface"],
+  ["color3", "surface"],
+  ["primary", "surface"],
+  ["color4", "surface"],
+  ["color6", "surface"],
+  ["color5", "surface"],
+  ["error", "surface"],
+  ["on_surface", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["color2", "surface_container"],
+  ["color3", "surface_container"],
+  ["primary", "surface_container"],
+  ["color4", "surface_container"],
+  ["color6", "surface_container"],
+  ["color5", "surface_container"],
+  ["error", "surface_container"],
+  ["on_secondary_container", "secondary_container"],
+  ["on_surface", "surface_container_highest"],
+  ["surface", "color3"],
+  ["on_surface", "insert_tint"],
+  ["on_surface", "error_tint"],
+  ["on_error_container", "error_container"],
+  ["on_error_container", "surface_container"],
+]
+
+[[settings]]
+method = "json"
+file = "config/sublime-text/Packages/User/Preferences.sublime-settings"
+key = "color_scheme"
+value = "kde-expressive.sublime-color-scheme"

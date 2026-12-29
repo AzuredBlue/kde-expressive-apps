@@ -132,9 +132,10 @@ def read_app(folder):
         else:
             require((method == 'ini' and key in ('color_theme', 'General.ApplicationTheme')
                      and file.suffix in ('.conf', '.cfg')) or
-                    (method == 'json' and key in ('theme', 'colorscheme', 'workbench.colorTheme')
-                     and file.name in ('settings.json', 'tui.json', 'config.json')), "expected a theme setting")
-            require(value in ('KDE Expressive', 'KDEExpressive', 'kde-expressive', '"kde-expressive"', 'kde-expressive.css'),
+                    (method == 'json' and key in ('theme', 'colorscheme', 'color_scheme', 'workbench.colorTheme')
+                     and file.name in ('settings.json', 'tui.json', 'config.json', 'Preferences.sublime-settings')), "expected a theme setting")
+            require(value in ('KDE Expressive', 'KDEExpressive', 'kde-expressive', '"kde-expressive"', 'kde-expressive.css',
+                              'kde-expressive.sublime-color-scheme'),
                     "invalid theme name")
         seen.add(file)
     return app
@@ -171,7 +172,7 @@ def matugen(config, palette):
     subprocess.run(command, input=palette, text=True, timeout=15, check=True)
 
 
-TINTED = ('t3', 'meld')
+TINTED = ('t3', 'meld', 'sublime-text')
 
 
 def tint_palette(palette):
