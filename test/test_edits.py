@@ -28,6 +28,17 @@ class Edits(unittest.TestCase):
                 self.assertNotEqual(text, new)
                 self.assertEqual(edit(new, spec, undo)[0], text)
 
+    def test_multiline_imports(self):
+        spec = dict(method='toml', key='general.import', value='kde-expressive.toml')
+        for section in ('', '[general]\n'):
+            for comma in ('', ','):
+                text = section + ('import = [\n  # "disabled.toml",\n  "other.toml"' + comma +
+                                  ' # keep this\n]\n[window]\nopacity = 0.9\n')
+                new, undo = edit(text, spec)
+                self.assertIn('  # "disabled.toml",', new)
+                self.assertIn('  "other.toml", # keep this\n  "kde-expressive.toml",\n]', new)
+                self.assertEqual(edit(new, spec, undo)[0], text)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

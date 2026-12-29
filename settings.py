@@ -136,44 +136,86 @@ def line_edit(text, method, key, value, undo):
     return text[:stop] + sep + header + line + newline + text[stop:], dict(header=header, separator=sep)
 
 
+def imports_in(text):
+    config = tomllib.loads(text)
+    general = config.get('general', {})
+    if 'import' in config and 'import' in general:
+        raise ValueError("two import lists")
+    imports = config.get('import', general.get('import'))
+    if imports is not None and (not isinstance(imports, list) or not all(isinstance(s, str) for s in imports)):
+        raise ValueError("expected an import list of filenames")
+    return imports
+
+
 def toml_edit(text, key, value, undo):
-    imports = tomllib.loads(text).get("general", {}).get("import", [])
-    if not isinstance(imports, list):
-        raise ValueError("expected an import list")
-    if (value in imports) == (undo is None):
+    imports = imports_in(text)
+    if (value in (imports or [])) == (undo is None):
         return text, None
     token = json.dumps(value)
+    newline = '\r\n' if '\r\n' in text else '\n'
     if undo and 'line' in undo and text.count(undo['line']) == 1:
         reduced = text.replace(undo['line'], '', 1)
-        if imports == [value] and 'import' not in tomllib.loads(reduced).get('general', {}):
+        if imports == [value] and imports_in(reduced) is None:
             return reduced, None
-    entry = re.search(r'(?m)^[ \t]*(?:general\.)?import[ \t]*=[ \t]*\[([^\]\n]*)\]', text)
-    if entry:
-        if tomllib.loads('v=[' + entry[1] + ']')['v'] != imports:
-            raise ValueError("ambiguous imports")
-        items = entry[1]
-        if undo is None:
-            sep = ', ' if imports and not items.rstrip().endswith(',') else ''
-            items += sep + token
-        else:
-            if items.count(token) != 1:
-                raise ValueError("imports were reformatted")
-            items = re.sub(r'(?:, *)?' + re.escape(token), '', items, count=1)
-            if items.lstrip().startswith(','):
-                items = items.lstrip()[1:]
-        result = text[:entry.start(1)] + items + text[entry.end(1):]
-        record = {}
-    elif undo is None and not imports:
+    if imports is None:
         group = re.search(r'(?m)^\[general\][ \t]*(?:#.*)?(?:\r?\n|$)', text)
-        newline = '\r\n' if '\r\n' in text else '\n'
         pos = group.end() if group else 0
         prefix = newline if pos and not text[:pos].endswith('\n') else ''
         line = prefix + ('import' if group else key) + ' = [' + token + ']' + newline
         result, record = text[:pos] + line + text[pos:], dict(line=line)
     else:
-        raise ValueError("complex import list")
-    parsed = tomllib.loads(result)['general']['import']
-    if parsed != (imports + [value] if undo is None else [v for v in imports if v != value]):
+        # Keep comments (including commented-out themes) out of the token stream.
+        entries = list(re.finditer(r'(?m)^[ \t]*(?:general\.)?import[ \t]*=[ \t]*\[', text))
+        if len(entries) != 1:
+            raise ValueError("ambiguous import list")
+        start = entries[0].end()
+        tokens = []
+        for match in re.compile(r'''"(?:\\.|[^"\\])*"|'[^']*'|#[^\n]*|\S''').finditer(text, start):
+            if match[0] == ']':
+                stop = match.start()
+                break
+            if not match[0].startswith('#'):
+                tokens.append(match)
+        else:
+            raise ValueError("unterminated import list")
+        if tomllib.loads('v=[' + text[start:stop] + ']')['v'] != imports:
+            raise ValueError("ambiguous import edit")
+        if undo is None:
+            comma = bool(tokens and tokens[-1][0] != ',')
+            prefix = ', ' if comma else ''
+            if '\n' in text[start:stop]:
+                pos = text.rfind('\n', start, stop) + 1
+                indent = re.search(r'(?m)^[ \t]+(?=["\'\#])', text[start:stop])
+                added = (indent[0] if indent else '  ') + token + ',' + newline
+                if tokens and tokens[-1].end() > pos:
+                    raise ValueError("complex import list")
+                result = text[:pos] + added + text[pos:]
+                if comma:
+                    i = tokens[-1].end()
+                    result = result[:i] + ',' + result[i:]
+            else:
+                added = prefix + token
+                result = text[:stop] + added + text[stop:]
+                comma = False
+            record = dict(added=added, comma=comma)
+        else:
+            ours = [m for m in tokens if m[0] == token]
+            if len(ours) != 1:
+                raise ValueError("imports were reformatted")
+            match = ours[0]
+            added = undo.get('added', token)
+            i = match.start() - added.index(token)
+            if text.startswith(added, i):
+                result = text[:i] + text[i+len(added):]
+                if undo.get('comma') and len(tokens) >= 3 and tokens[-2] == match:
+                    pos = tokens[-3].start()
+                    result = result[:pos] + result[pos+1:]
+            else:
+                tail = re.match(r'[ \t]*,', text[match.end():stop])
+                result = text[:match.start()] + text[match.end() + (tail.end() if tail else 0):]
+            record = None
+    expected = (imports or []) + [value] if undo is None else [v for v in imports if v != value]
+    if imports_in(result) != expected:
         raise ValueError("ambiguous import edit")
     return result, record
 
