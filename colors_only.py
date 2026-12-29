@@ -151,7 +151,10 @@ LINES = {
         rf'(?:, modifiers = \["(?:bold|italic|underlined)"\])? \}}|'
         rf'"diagnostic\.[a-z]+" = \{{ underline = \{{ color = "{HEX}", style = "curl" \}} \}}'
     ),
-    'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
+    'tmux/kde-expressive.tmux': (
+        r'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style '
+        rf'"fg={HEX},bg={HEX}"|set -gq [a-z-]+-style "fg={HEX},bg={HEX}"|set -gq [a-z-]+-colour "{HEX}"'
+    ),
     'zellij/themes/kde-expressive.kdl': (
         r'themes \{|    kde-expressive \{|(?:    )?(?:    )?\}|'
         r'        (?:(?:text|ribbon|table_cell|list|frame)_(?:un)?selected|ribbon_hover|table_title|frame_highlight|exit_code_(?:success|error)) \{|'

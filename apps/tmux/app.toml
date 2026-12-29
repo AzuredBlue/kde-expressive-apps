@@ -11,6 +11,12 @@ contrast = [
   ["on_surface", "surface"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
+  ["on_surface", "surface_container"],
+  ["primary", "surface_container"],
+  ["surface", "color3"],
+  ["primary", "surface_container_high"],
+  ["color4", "surface"],
+  ["color4", "surface_container_high"],
 ]
 activation = "settings"
 
