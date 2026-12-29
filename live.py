@@ -66,8 +66,9 @@ def run(commands):
     try:
         for process in running:
             process.wait(TIMEOUT)
+        return True
     except subprocess.TimeoutExpired:
-        pass
+        return False
     finally:
         for process in running:
             if process.poll() is None:
@@ -82,19 +83,20 @@ def reload(name, output):
             send(*SIGNALS[name])
         elif name in COMMANDS:
             run([[part.replace('{output}', str(output)) for part in COMMANDS[name]]])
-        elif name == "zathura":
+        elif name == 'zathura':
             # SourceConfig would also reset in-session settings such as recoloring.
             targets = ['org.pwmt.zathura.PID-' + proc.name for proc in PROC.glob('[0-9]*')
                        if matches(proc.name, 'zathura')]
             if targets:
-                lines = output.read_text().splitlines()
+                lines = output.read_text(errors='replace').splitlines()
                 pattern = colors_only.LINES['zathura/kde-expressive.zathurarc']
                 if len(lines) > 26 or not all(re.fullmatch(pattern, line) for line in lines):
                     return
                 for line in lines:
                     _, key, color = line.split()
-                    run([['busctl', '--user', '--auto-start=no', 'call', target, '/org/pwmt/zathura',
-                          'org.pwmt.zathura', 'ExecuteCommand', 's', f'set {key} {color}'] for target in targets])
+                    if not run([['busctl', '--user', '--auto-start=no', 'call', target, '/org/pwmt/zathura',
+                                 'org.pwmt.zathura', 'ExecuteCommand', 's', f'set {key} {color}'] for target in targets]):
+                        break
         elif name == 'neovim':
             run([['nvim', '--server', str(socket), '--remote-expr', NEOVIM]
                  for socket in RUNTIME.glob('nvim.[0-9]*.[0-9]*')

@@ -86,6 +86,15 @@ class LiveTests(unittest.TestCase):
                 live.reload('zathura', output)
             run.assert_not_called()
 
+    def test_zathura_stops_after_timeout(self):
+        output = self.proc / 'colors'
+        output.write_text('set default-bg "#112233"\nset default-fg "#abcdef"\n')
+        (self.proc / '41').mkdir()
+        with patch('live.matches', return_value=True), patch('live.subprocess.Popen') as start:
+            start.return_value.wait.side_effect = subprocess.TimeoutExpired('busctl', live.TIMEOUT)
+            live.reload('zathura', output)
+            self.assertEqual(start.call_count, 1)
+
     def test_slow_or_missing_commands_do_not_block(self):
         start = time.monotonic()
         with patch.object(live, 'TIMEOUT', .1), patch.dict(live.COMMANDS, slow=['sleep', '20'], gone=['/no/such/app']):
