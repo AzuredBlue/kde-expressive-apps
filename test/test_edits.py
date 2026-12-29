@@ -31,6 +31,17 @@ class Edits(unittest.TestCase):
                 self.assertNotEqual(text, new)
                 self.assertEqual(edit(new, spec, undo)[0], text)
 
+    def test_wezterm_watch(self):
+        spec = dict(method='preset', key='wezterm', value='theme')
+        for original in ('', 'local config = {}\nreturn config', 'config.color_scheme = "Old" -- mine\r\nreturn config\r\n'):
+            new, undo = edit(original, spec)
+            self.assertEqual(new.count('add_to_config_reload_watch_list'), 1)
+            self.assertEqual(edit(new, spec, undo)[0], original)
+        changed = new.replace('"kde-expressive"', '"Another"')
+        self.assertEqual(edit(changed, spec, undo)[0], original.replace('"Old"', '"Another"'))
+        old = 'return { color_scheme = "kde-expressive" }\n'
+        self.assertEqual(edit(old, spec, dict(standalone=True))[0], '')
+
     def test_multiline_imports(self):
         spec = dict(method='toml', key='general.import', value='kde-expressive.toml')
         for section in ('', '[general]\n'):

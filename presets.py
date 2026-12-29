@@ -20,7 +20,28 @@ PRESETS = {
 }
 
 
+WEZTERM_WATCH = ('require("wezterm").add_to_config_reload_watch_list('
+                 'require("wezterm").config_dir .. "/colors/kde-expressive.toml")')
+
+
 def edit_preset(text, key, output, undo):
+    if key != 'wezterm':
+        return selector(text, key, output, undo)
+    # Watch the generated file itself, including when a new one replaces it.
+    nl = '\r\n' if '\r\n' in text else '\n'
+    if undo is not None:
+        if undo.get('watch'):
+            text = text.replace(WEZTERM_WATCH + nl, '', 1)
+        return selector(text, key, output, undo)
+    new, record = selector(text, key, output, undo)
+    if WEZTERM_WATCH not in new:
+        pos = len(text) if record.get('standalone') else re.search(r'(?m)^return config[ \t]*\r?$', new).start()
+        new = new[:pos] + WEZTERM_WATCH + nl + new[pos:]
+        record['watch'] = True
+    return new, record
+
+
+def selector(text, key, output, undo):
     _, _, line, pattern = PRESETS[key]
     if '{output}' in line and not re.fullmatch(r'[ /\w.+@-]+', output):
         raise ValueError('unsupported include path')

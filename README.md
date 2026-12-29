@@ -26,9 +26,9 @@ When the wallpaper changes:
 
 | App | What you do |
 |---|---|
-| Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, Zathura, Zed, Zellij | Nothing |
+| Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, WezTerm, Zathura, Zed, Zellij | Nothing |
 | Kisetsu | Nothing, if it is running |
-| btop, Clipse, foot, fuzzel, Helix, Heroic, micro, OBS Studio, Prism Launcher, rofi, tana, WezTerm, Yazi | Reopen it |
+| btop, Clipse, foot, fuzzel, Helix, Heroic, micro, OBS Studio, Prism Launcher, rofi, tana, Yazi | Reopen it |
 | cava | Press `r` |
 | Dunst | Run `dunstctl reload` |
 | fzf | Nothing, after you log out and in once |
@@ -106,7 +106,7 @@ If the file is new, make `config.load_autoconfig()` its first line, or qutebrows
 
 - **Ghostty, foot, fuzzel:** skipped if you set your own colors. Comment those out first.
 - **Ghostty, Neovim, tmux, WezTerm:** skipped if you use `config.ghostty`, `init.vim`, `~/.tmux.conf` or `~/.wezterm.lua`.
-- **WezTerm:** the config must be empty or end with `return config`.
+- **WezTerm:** the config must be empty or end with `return config`. Leave automatic config reload on. If already installed, turn WezTerm off and back on in the installer once to add the color file watcher.
 - **Clipse, television, Zellij:** use a dark terminal in dark mode and a light one in light mode, or some text is hard to read.
 - **Dunst:** only listed if you have a `~/.config/dunst/dunstrc`.
 - **Sublime Text:** the sidebar keeps its own colors.
