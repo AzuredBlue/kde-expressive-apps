@@ -189,6 +189,12 @@ def tint_palette(palette):
         ('insert_tint', 'color2', 'surface', 12, 12),
         ('replace_tint', 'color4', 'surface', 12, 12),
         ('inline_tint', 'color4', 'surface', 30, 25),
+        # Syntax colors that stay readable on all of the backgrounds above.
+        ('keyword_ink', 'primary', 'on_surface', 70, 85),
+        ('comment_ink', 'on_surface_variant', 'on_surface', 70, 85),
+        ('string_ink', 'color2', 'on_surface', 70, 85),
+        ('constant_ink', 'color3', 'on_surface', 70, 85),
+        ('type_ink', 'color6', 'on_surface', 70, 85),
     ):
         colors[name] = {}
         for mode, amount in (('light', light), ('dark', dark)):

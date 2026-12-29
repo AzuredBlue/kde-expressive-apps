@@ -26,46 +26,25 @@
 <style name="meld:overscroll" background="#rgba(128, 128, 128, 0.12)"/>
 <style name="meld:unknown-text" foreground="{{colors.on_surface_variant.default.hex}}"/>
 <style name="meld:syncpoint-outline" foreground="{{colors.primary.default.hex}}"/>
-<* if {{is_dark_mode}} *><style name="def:comment" foreground="{{colors.secondary.default.hex}}"/>
-<style name="meld:dimmed" foreground="{{colors.secondary.default.hex}}"/>
-<style name="def:constant" foreground="{{colors.color11.default.hex}}"/>
-<style name="def:special-char" foreground="{{colors.color11.default.hex}}"/>
-<style name="def:preprocessor" foreground="{{colors.color11.default.hex}}"/>
-<style name="def:string" foreground="{{colors.color10.default.hex}}"/>
-<style name="def:inline-code" foreground="{{colors.color10.default.hex}}"/>
-<style name="def:preformatted-section" foreground="{{colors.color10.default.hex}}"/>
-<style name="def:statement" foreground="{{colors.primary_fixed.default.hex}}" bold="true"/>
-<style name="def:strong-emphasis" foreground="{{colors.primary_fixed.default.hex}}" bold="true"/>
-<style name="def:heading" foreground="{{colors.primary_fixed.default.hex}}" bold="true"/>
-<style name="def:list-marker" foreground="{{colors.primary_fixed.default.hex}}"/>
-<style name="def:link-text" foreground="{{colors.primary_fixed.default.hex}}"/>
-<style name="def:net-address" foreground="{{colors.primary_fixed.default.hex}}"/>
-<style name="def:type" foreground="{{colors.secondary_fixed.default.hex}}"/>
-<style name="def:function" foreground="{{colors.secondary_fixed.default.hex}}"/>
-<style name="def:builtin" foreground="{{colors.secondary_fixed.default.hex}}"/>
-<style name="diff:added-line" foreground="{{colors.color10.default.hex}}"/>
-<style name="diff:removed-line" foreground="{{colors.color11.default.hex}}"/>
-<style name="diff:changed-line" foreground="{{colors.primary_fixed.default.hex}}"/>
-<style name="diff:location" foreground="{{colors.secondary.default.hex}}"/>
-<* else *><style name="def:comment" foreground="{{colors.on_secondary_fixed.default.hex}}"/>
-<style name="meld:dimmed" foreground="{{colors.on_secondary_fixed.default.hex}}"/>
-<style name="def:constant" foreground="{{colors.on_error_container.default.hex}}"/>
-<style name="def:special-char" foreground="{{colors.on_error_container.default.hex}}"/>
-<style name="def:preprocessor" foreground="{{colors.on_error_container.default.hex}}"/>
-<style name="def:string" foreground="{{colors.on_tertiary_fixed.default.hex}}"/>
-<style name="def:inline-code" foreground="{{colors.on_tertiary_fixed.default.hex}}"/>
-<style name="def:preformatted-section" foreground="{{colors.on_tertiary_fixed.default.hex}}"/>
-<style name="def:statement" foreground="{{colors.on_primary_fixed.default.hex}}" bold="true"/>
-<style name="def:strong-emphasis" foreground="{{colors.on_primary_fixed.default.hex}}" bold="true"/>
-<style name="def:heading" foreground="{{colors.on_primary_fixed.default.hex}}" bold="true"/>
-<style name="def:list-marker" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="def:link-text" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="def:net-address" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="def:type" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="def:function" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="def:builtin" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="diff:added-line" foreground="{{colors.on_tertiary_fixed.default.hex}}"/>
-<style name="diff:removed-line" foreground="{{colors.on_error_container.default.hex}}"/>
-<style name="diff:changed-line" foreground="{{colors.on_primary_fixed.default.hex}}"/>
-<style name="diff:location" foreground="{{colors.on_secondary_fixed.default.hex}}"/>
-<* endif *></style-scheme>
+<style name="def:comment" foreground="{{colors.comment_ink.default.hex}}"/>
+<style name="meld:dimmed" foreground="{{colors.comment_ink.default.hex}}"/>
+<style name="def:constant" foreground="{{colors.constant_ink.default.hex}}"/>
+<style name="def:special-char" foreground="{{colors.constant_ink.default.hex}}"/>
+<style name="def:preprocessor" foreground="{{colors.constant_ink.default.hex}}"/>
+<style name="def:string" foreground="{{colors.string_ink.default.hex}}"/>
+<style name="def:inline-code" foreground="{{colors.string_ink.default.hex}}"/>
+<style name="def:preformatted-section" foreground="{{colors.string_ink.default.hex}}"/>
+<style name="def:statement" foreground="{{colors.keyword_ink.default.hex}}" bold="true"/>
+<style name="def:strong-emphasis" foreground="{{colors.keyword_ink.default.hex}}" bold="true"/>
+<style name="def:heading" foreground="{{colors.keyword_ink.default.hex}}" bold="true"/>
+<style name="def:list-marker" foreground="{{colors.keyword_ink.default.hex}}"/>
+<style name="def:link-text" foreground="{{colors.keyword_ink.default.hex}}"/>
+<style name="def:net-address" foreground="{{colors.keyword_ink.default.hex}}"/>
+<style name="def:type" foreground="{{colors.type_ink.default.hex}}"/>
+<style name="def:function" foreground="{{colors.type_ink.default.hex}}"/>
+<style name="def:builtin" foreground="{{colors.type_ink.default.hex}}"/>
+<style name="diff:added-line" foreground="{{colors.string_ink.default.hex}}"/>
+<style name="diff:removed-line" foreground="{{colors.constant_ink.default.hex}}"/>
+<style name="diff:changed-line" foreground="{{colors.keyword_ink.default.hex}}"/>
+<style name="diff:location" foreground="{{colors.comment_ink.default.hex}}"/>
+</style-scheme>
