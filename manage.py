@@ -1,4 +1,5 @@
-"""One journal per app. Wallpaper updates never open the app's settings."""
+"""One journal per app. Accent adapters also track the last color written."""
+import accents
 import hashlib
 import json
 import os
@@ -108,6 +109,8 @@ def restore(state):
 def disable(folder, state):
     if state['edits']:
         require(not running(state), "close the app first, then retry")
+    if state.get('accent'):
+        accents.apply(folder, state, None, lambda: None)
     state['phase'] = 'removing'
     write(journal(folder), json.dumps(state))
     restore(state)
@@ -149,7 +152,11 @@ def update(folder, app, palette, setup=False):
                 parent = parent.parent
         state = dict(phase='enabling', output=app['output'], directories=sorted(directories, reverse=True),
                      close=app.get('close', []), edits=[change[0] for change in changes])
+    if app['activation'] == 'accent':
+        state.update(accent=True, retry=True)
     if state.get('hash') == digest(theme) and output.exists() and not state.get('pending'):
+        if state.get('accent'):
+            follow(folder, state, theme)
         return
     # Journal before replacing either file. Both hashes are ours if interrupted mid-rename.
     state['pending'] = digest(theme)
@@ -166,3 +173,19 @@ def update(folder, app, palette, setup=False):
     state['hash'] = state.pop('pending')
     state['phase'] = 'active'
     write(journal(folder), json.dumps(state))
+    if state.get('accent'):
+        follow(folder, state, theme)
+
+
+def follow(folder, state, theme):
+    def save():
+        write(journal(folder), json.dumps(state))
+
+    save()
+    try:
+        accents.apply(folder, state, json.loads(theme)['accent'].lower(), save)
+    except (ConnectionError, TimeoutError, BlockingIOError) as error:
+        print(f'{folder.name}: {error}. Will retry.')
+        return
+    state.pop('retry', None)
+    save()

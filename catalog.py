@@ -50,8 +50,12 @@ def read_app(folder):
         value = app[field]
         require(isinstance(value, str) and value.strip() and value.isprintable(), f"invalid {field}")
     require(app['status'] in ('tested', 'community') and app['format'] in ('text', 'toml', 'json'), "invalid status or format")
-    require(app['activation'] in ('settings', 'manual') and
+    require(app['activation'] in ('settings', 'manual', 'accent') and
             (app['activation'] == 'settings') == bool(app.get('settings')), "invalid activation")
+    if app['activation'] == 'accent':
+        require(folder.name in ('kisetsu', 'tana') and
+                app['output'] == f'data/kde-expressive-apps/{folder.name}/kde-expressive.json',
+                'unsupported accent adapter')
     require(isinstance(app.get('register', False), bool), "invalid registration flag")
     for group in ('close', 'detect'):
         require(isinstance(app.get(group, []), list) and app['detect'], "expected detection lists")
@@ -171,6 +175,8 @@ def render(folder, app, palette):
     require(result.strip() and not re.search(r'{{|<\*', result), "empty or unresolved template")
     if app['format'] == 'json':
         parsed = json.loads(result)
+        if app['activation'] == 'accent':
+            require(set(parsed) == {'accent'} and re.fullmatch(colors_only.HEX, parsed['accent']), 'invalid accent')
         if app['output'].endswith('/package.json'):
             require(set(parsed) <= {'name', 'displayName', 'publisher', 'version', 'engines', 'categories',
                                     'contributes', 'colors', 'tokenColors'} and

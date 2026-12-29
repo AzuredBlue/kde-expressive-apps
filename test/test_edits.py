@@ -43,6 +43,7 @@ class Edits(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+        self.enterContext(patch.object(Path, 'home', return_value=self.root))
         self.folder = catalog.HERE / 'apps/zed'
         self.app = catalog.read_app(self.folder)
         self.file = self.root / 'zed/settings.json'
@@ -51,7 +52,7 @@ class Edits(unittest.TestCase):
         self.enterContext(patch.object(catalog, 'CONFIG', self.root))
         self.enterContext(patch.object(manage, 'running', return_value=False))
         self.enterContext(patch.object(manage, 'JOURNALS', self.root / 'journal'))
-        self.enterContext(patch.object(manage, 'render', return_value='palette'))
+        self.enterContext(patch.object(manage, 'render', return_value='{"accent":"#112233"}'))
 
     def enable(self):
         manage.update(self.folder, self.app, '', setup=True)
@@ -111,6 +112,7 @@ class Edits(unittest.TestCase):
             self.enable()
         self.assertIsNone(manage.load(self.folder))
 
+    @patch('accents.apply', lambda *args: None)
     def test_all_methods_on_off_on(self):
         for folder in (catalog.HERE / 'apps').iterdir():
             with self.subTest(app=folder.name):
@@ -137,3 +139,23 @@ class Edits(unittest.TestCase):
             self.enable()
         self.assertEqual(output.read_text(), 'private')
         self.assertFalse(self.file.exists())
+
+    def test_tana_override_while_waiting(self):
+        folder = catalog.HERE / 'apps/tana'
+        app = catalog.read_app(folder)
+        file = self.root / 'tana/user.json'
+        file.parent.mkdir()
+        file.write_text('{"settings":{"theme_seed":1}}')
+        with patch('accents.CONFIG', self.root), patch.dict('os.environ', XDG_CACHE_HOME=str(self.root)), \
+                patch('accents.running', return_value=False) as busy:
+            manage.update(folder, app, '', setup=True)
+            self.assertEqual(json.loads(file.read_text())['settings']['theme_seed'], 0x112233)
+            busy.return_value = True
+            manage.update(folder, app, '')
+            self.assertTrue(manage.load(folder)['retry'])
+            chosen = '{"settings":{"theme_seed":2}}'
+            file.write_text(chosen)
+            busy.return_value = False
+            manage.update(folder, app, '')
+            manage.disable(folder, manage.load(folder))
+            self.assertEqual(file.read_text(), chosen)

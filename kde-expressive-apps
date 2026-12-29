@@ -25,8 +25,10 @@ def units(install):
 
     service = UNITS / f'{NAME}.service'
     watch = UNITS / f'{NAME}.path'
+    retry = UNITS / f'{NAME}-retry.service'
+    timer = retry.with_suffix('.timer')
     marker = '# Installed by kde-expressive-apps\n'
-    for file in (service, watch):
+    for file in (service, watch, retry, timer):
         if file.is_symlink() or file.exists() and not read(file).startswith(marker):
             sys.exit(f"Keeping your own unit: {file}")
     if install:
@@ -49,13 +51,24 @@ PathChanged={str(PALETTE).replace('%', '%%')}
 [Install]
 WantedBy=default.target
 """)
+        write(retry, read(service).replace('" sync\n', '" retry\n'))
+        write(timer, marker + '''[Timer]
+AccuracySec=3s
+OnActiveSec=30s
+OnUnitActiveSec=30s
+
+[Install]
+WantedBy=timers.target
+''')
         systemctl('daemon-reload')
         systemctl('enable', '--now', watch.name)
         systemctl('restart', watch.name)
     else:
+        if timer.exists():
+            systemctl('disable', '--now', timer.name)
         if watch.exists():
             systemctl('disable', '--now', watch.name)
-        for file in (watch, service):
+        for file in (watch, service, timer, retry):
             file.unlink(missing_ok=True)
         systemctl('daemon-reload')
 
@@ -71,6 +84,8 @@ def choices():
             warning = conflict(path(app['output']), state)
             if not warning and running(app):
                 warning = "Close first. " + app['manual']
+            if state and state.get('paused'):
+                warning = 'Personal accent kept. Disable and re-enable to resume.'
             if state and state['phase'] != 'active':
                 warning = 'Interrupted change. Enter to retry.'
             detail = warning or (app['manual'] if app.get('register') or app['activation'] == 'manual' else app['reload'])
@@ -117,7 +132,7 @@ def menu(screen, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', choices=['install', 'uninstall', 'sync', 'list'], default='sync')
+    parser.add_argument('action', nargs='?', choices=['install', 'uninstall', 'sync', 'retry', 'list'], default='sync')
     args = parser.parse_args()
     action = args.action
     if action in ('install', 'list'):
@@ -142,11 +157,13 @@ def main():
             # A broken or temporarily missing description isn't a request to remove the app.
             selected |= enabled - {row[0] for row in rows}
         else:
-            selected = enabled if action == 'sync' else set()
+            selected = enabled if action in ('sync', 'retry') else set()
         palette = PALETTE.read_text() if action != 'uninstall' else None
         failed = False
         for folder in sorted(enabled | selected):
             try:
+                if action == 'retry' and not load(folder).get('retry'):
+                    continue
                 if folder not in selected:
                     disable(folder, load(folder))
                 else:
@@ -170,7 +187,11 @@ def main():
                     directory.rmdir()
                 except OSError:
                     pass  # leave unrelated files alone
-        if palette and CUSTOM.is_file():
+        if action == 'install':
+            timer = f'{NAME}-retry.timer'
+            needed = any((load(f) or {}).get('accent') for f in enabled | selected)
+            subprocess.run(['systemctl', '--user', 'enable' if needed else 'disable', '--now', timer], check=True)
+        if action != 'retry' and palette and CUSTOM.is_file():
             matugen(CUSTOM, palette)
         if failed:
             sys.exit("Some themes need attention. Retry after fixing the problems above.")

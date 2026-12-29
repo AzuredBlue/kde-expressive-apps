@@ -1,0 +1,10 @@
+name = "Kisetsu"
+status = "community"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["kisetsu", "config/kisetsu"]
+output = "data/kde-expressive-apps/kisetsu/kde-expressive.json"
+format = "json"
+reload = "While Kisetsu is running"
+manual = "Start Kisetsu to apply the wallpaper accent."
+activation = "accent"
+contrast = [["on_primary", "primary"]]

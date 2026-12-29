@@ -1,0 +1,10 @@
+name = "tana"
+status = "community"
+maintainer = "KDE Expressive Apps contributors"
+detect = ["tana", "config/tana"]
+output = "data/kde-expressive-apps/tana/kde-expressive.json"
+format = "json"
+reload = "After tana closes"
+manual = "Close tana to apply the wallpaper accent."
+activation = "accent"
+contrast = [["on_primary", "primary"]]

@@ -21,6 +21,8 @@ A dash marks an unavailable choice. An existing theme file we didn't create stay
 | btop, Prism Launcher, micro, OpenCode, Heroic | Reopen the app |
 | VS Code and VSCodium | Register once as described below, then reload the window or reopen |
 | fzf | Log out and back in once, then run fzf again |
+| Kisetsu | While running, via its settings API |
+| tana | After closing, at next launch |
 | T3 Code | Select KDE Expressive once in theme settings. Live reload is unverified |
 
 Close apps marked **Close first** before turning them on or off. If a settings file is ambiguous or cannot
@@ -33,6 +35,11 @@ be edited safely, the installer skips the app and prints the manual step.
 - **fzf** uses a private `environment.d` file. For shells that don't inherit the systemd user environment,
   run `export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/kde-expressive"`.
   An existing custom environment variable is left alone.
+- **Kisetsu and tana** are community adapters tested with a fake API and temporary profiles.
+  Kisetsu reads and posts settings at `127.0.0.1:8085/api/settings`. tana updates the theme seed
+  in `user.json` and the existing boot cache. A user timer checks for deferred updates every 30 seconds
+  when either adapter is enabled. Choosing your own accent pauses tracking. Turn the option off and
+  back on to follow the wallpaper again. For removal, start Kisetsu and close tana first.
 - **Heroic** is community support. Only the changelog was visible during visual testing.
 - Discord mods are omitted because the chat interface could not be verified without signing in.
   bat requires a compiled syntax and theme cache. A separate theme file alone did not work.
@@ -40,7 +47,7 @@ be edited safely, the installer skips the app and prints the manual step.
 ## Updates and removal
 
 The installer sets the relevant theme key or include once. A systemd user path unit watches KDE Expressive's
-palette. On each change, `./kde-expressive-apps sync` rewrites only the selected themes.
+palette. On each change, `./kde-expressive-apps sync` updates selected themes and any enabled accent settings.
 Use `./kde-expressive-apps list` to see choices and conflicts.
 
 Turn a choice off or run `./uninstall.sh` to restore the previous setting. If you have picked another
