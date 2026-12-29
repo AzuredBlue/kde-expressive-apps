@@ -53,3 +53,12 @@ class Templates(unittest.TestCase):
                           'text = "#aabbcc" extra', 'text = "#aabbcc" ; run'):
                 with self.subTest(output=output, extra=extra), self.assertRaises(ValueError):
                     validate(output, example + '\n' + extra, manual=True)
+
+    def test_neovim_clears_with_matching_background(self):
+        folder = catalog.HERE / 'apps/neovim'
+        fixture = json.loads((catalog.HERE / 'test/palettes.json').read_text())
+        for mode, values in next(iter(fixture['samples'].values())).items():
+            palette = json.dumps(dict(mode=mode, is_dark_mode=mode == 'dark', colors={
+                k: {'default': {'color': v}} for k, v in zip(fixture['roles'], values)}))
+            theme = catalog.render(folder, catalog.read_app(folder), palette)
+            self.assertEqual(theme.splitlines()[:2], [f'set background={mode}', 'highlight clear'])

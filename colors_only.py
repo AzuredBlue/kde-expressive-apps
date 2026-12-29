@@ -81,7 +81,13 @@ LINES = {
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',
     'foot/kde-expressive.ini': r'\[colors-(?:light|dark)\]|(?:foreground|background|selection-foreground|selection-background|(?:regular|bright)[0-7])=[a-fA-F0-9]{6}',
     'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|prompt|input|match|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',
-    'nvim/colors/kde-expressive.vim': rf"highlight clear|let g:colors_name = 'kde-expressive'|highlight (?:Normal|NormalFloat|LineNr|StatusLine|Visual|Search|Comment|String|Function|Keyword|Statement|Type|Identifier|Constant|Special|PreProc) guifg={HEX} guibg={HEX}",
+    'nvim/colors/kde-expressive.vim': (
+        r"set background=(?:light|dark)|highlight clear|let g:colors_name = 'kde-expressive'|"
+        r"highlight (?:Normal|NormalFloat|LineNr|StatusLine|Visual|Search|Comment|String|Function|"
+        r"Keyword|Statement|Type|Identifier|Constant|Special|PreProc|Operator|Delimiter|ComplHint|"
+        r"Conceal|CursorLineFold|CursorLineSign|FoldColumn|SignColumn|LspCodeLens|LspCodeLensSeparator|"
+        rf"LspInlayHint|NvimInternalError) guifg={HEX} guibg={HEX}"
+    ),
     'helix/themes/kde-expressive.toml': rf'"[a-z.]+" = \{{ fg = "{HEX}", bg = "{HEX}" \}}',
     'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
     'zellij/themes/kde-expressive.kdl': rf'themes \{{|    kde-expressive \{{|(?:    )?\}}|        (?:fg|bg|black|red|green|yellow|blue|magenta|cyan|white|orange) "{HEX}"',
