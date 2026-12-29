@@ -19,6 +19,31 @@ PRESETS = {
 }
 
 
+def check_overrides(text, key):
+    """Do not promise a complete theme when the main config also defines colors."""
+    if key not in ('ghostty', 'foot', 'fuzzel', 'cava'):
+        return
+    section = ''
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith('['):
+            section = line.partition(']')[0][1:].strip().lower()
+        name, sep, _ = line.partition('=')
+        name = name.strip().lower()
+        if not sep or line.startswith(('#', ';')):
+            continue
+        if key == 'ghostty':
+            conflict = name in ('background', 'foreground', 'cursor-color', 'palette',
+                                'selection-foreground', 'selection-background')
+        elif key == 'cava':
+            conflict = section == 'color' and (name in ('background', 'foreground', 'gradient',
+                       'horizontal_gradient') or name.startswith(('gradient_color_', 'horizontal_gradient_color_')))
+        else:
+            conflict = section in ('colors', 'colors-light', 'colors-dark')
+        if conflict:
+            raise ValueError(f'comment out the explicit {name} setting in {key} before enabling the theme')
+
+
 def edit_preset(text, key, output, undo):
     _, _, line, pattern = PRESETS[key]
     if '{output}' in line and not re.fullmatch(r'[ /\w.+@-]+', output):
