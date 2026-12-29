@@ -51,6 +51,14 @@ contrast = [
   ["color15", "surface"],
   ["color8", "surface"],
   ["color15", "color8"],
+  ["string_ink", "surface_container"],
+  ["string_ink", "surface_container_highest"],
+  ["constant_ink", "surface_container"],
+  ["constant_ink", "surface_container_highest"],
+  ["error", "surface_container_highest"],
+  ["on_surface_variant", "surface_container_highest"],
+  ["primary", "surface_container_highest"],
+  ["on_surface", "surface_container_highest"],
 ]
 activation = "settings"
 register = true

@@ -172,7 +172,7 @@ def matugen(config, palette):
     subprocess.run(command, input=palette, text=True, timeout=15, check=True)
 
 
-TINTED = ('t3', 'meld', 'qutebrowser', 'sublime-text')
+TINTED = ('t3', 'meld', 'qutebrowser', 'sublime-text', 'vscode', 'codium')
 
 
 def tint_palette(palette):
