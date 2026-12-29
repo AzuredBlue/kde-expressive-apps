@@ -28,7 +28,8 @@ When the wallpaper changes:
 |---|---|
 | Alacritty, Ghostty, kitty, mako, Neovim, OpenCode, Sublime Text, tmux, VS Code, VSCodium, WezTerm, Zathura, Zed, Zellij | Nothing |
 | Kisetsu | Nothing, if it is running |
-| btop, Clipse, foot, fuzzel, Helix, Heroic, micro, OBS Studio, Prism Launcher, rofi, tana, Yazi | Reopen it |
+| btop, Clipse, foot, Helix, Heroic, micro, OBS Studio, Prism Launcher, tana, Yazi | Reopen it |
+| fuzzel, rofi | Nothing. The next menu uses the new colors. |
 | cava | Press `r` |
 | Dunst | Run `dunstctl reload` |
 | fzf | Nothing, after you log out and in once |
