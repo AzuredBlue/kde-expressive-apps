@@ -2,7 +2,7 @@
 
 You need two small text files. Most apps need no programming.
 
-This guide adds Dunst, a notification app, as an example. Replace `dunst` with your app.
+This guide adds an app called My App as an example. Replace `my-app` with your app.
 
 ## 1. Get the project
 
@@ -18,19 +18,19 @@ cd kde-expressive-apps
 Give the name of your app and the place where its theme file goes:
 
 ```sh
-./new-app dunst config/dunst/dunstrc.d/90-kde-expressive.conf
+./new-app my-app config/my-app/kde-expressive.conf
 ```
 
 `config/` means `~/.config/` and `data/` means `~/.local/share/`. Put `kde-expressive` in the file name.
 
-You now have `apps/dunst/template` and `apps/dunst/app.toml`, already filled in. The next two steps make them fit your app.
+You now have `apps/my-app/template` and `apps/my-app/app.toml`, already filled in. The next two steps make them fit your app.
 
-## 3. Choose the colors: `apps/dunst/template`
+## 3. Choose the colors: `apps/my-app/template`
 
 Copy the color part of a theme that works in your app. Then replace each color with a wallpaper color:
 
 ```ini
-[urgency_normal]
+[colors]
 background = "{{colors.surface.default.hex}}"
 foreground = "{{colors.on_surface.default.hex}}"
 ```
@@ -49,19 +49,19 @@ These are the most useful colors:
 
 `default` follows light and dark mode for you.
 
-## 4. Describe the app: `apps/dunst/app.toml`
+## 4. Describe the app: `apps/my-app/app.toml`
 
 Most of this is already right. Check each line, above all `reload`, `manual` and `contrast`:
 
 ```toml
-name = "Dunst"
+name = "My App"
 status = "community"
 maintainer = "your GitHub name"
-detect = ["dunst", "config/dunst"]
-output = "config/dunst/dunstrc.d/90-kde-expressive.conf"
+detect = ["my-app", "config/my-app"]
+output = "config/my-app/kde-expressive.conf"
 format = "text"
-reload = "Restart Dunst"
-manual = "Restart Dunst."
+reload = "Reopen"
+manual = "Choose kde-expressive in the app."
 activation = "manual"
 contrast = [["on_surface", "surface"]]
 ```
