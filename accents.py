@@ -55,7 +55,8 @@ def apply(folder, state, color, save):
         raise BlockingIOError('start and close tana first')
     seed = None if removing else int(color[1:], 16)
     changes = []
-    for file, keys in [(user, ['settings', 'theme_seed']), (boot, ['theme_seed'])]:
+    keys = ['settings', 'theme_seed']
+    for file in (user, boot):
         if not file.exists():
             continue
         require(not file.is_symlink(), f'keeping symlink {file}')

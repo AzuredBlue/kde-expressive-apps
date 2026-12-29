@@ -172,3 +172,20 @@ class Edits(unittest.TestCase):
         request.return_value['accent_color'] = '#112233'
         manage.disable(folder, manage.load(folder))
         self.assertEqual(json.loads(request.call_args.args[0]), {'accent_color': '#eeeeee'})
+
+    def test_tana_cached_shelf(self):
+        folder = catalog.HERE / 'apps/tana'
+        profile = self.root / 'tana'
+        profile.mkdir()
+        original = '{"cards":[],"settings":{"theme_seed":17,"scale":2},"version":1}'
+        boot = profile / 'boot.json'
+        boot.write_text(original)
+        (profile / 'user.json').write_text('{"settings":{"theme_seed":17}}')
+        with patch('accents.CONFIG', self.root), patch.dict('os.environ', XDG_CACHE_HOME=str(self.root)), \
+                patch('accents.running', return_value=False):
+            manage.update(folder, catalog.read_app(folder), '', setup=True)
+            data = json.loads(boot.read_text())
+            self.assertEqual(data['settings']['theme_seed'], 0x112233)
+            self.assertNotIn('theme_seed', data)
+            manage.disable(folder, manage.load(folder))
+            self.assertEqual(boot.read_text(), original)
