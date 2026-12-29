@@ -139,10 +139,8 @@ LINES = {
     'fuzzel/kde-expressive.ini': r'\[colors\]|(?:background|text|prompt|input|match|selection|selection-text|selection-match|border)=[a-fA-F0-9]{8}',
     'nvim/colors/kde-expressive.vim': (
         r"set background=(?:light|dark)|highlight clear|let g:colors_name = 'kde-expressive'|"
-        r"highlight (?:Normal|NormalFloat|LineNr|StatusLine|Visual|Search|Comment|String|Function|"
-        r"Keyword|Statement|Type|Identifier|Constant|Special|PreProc|Operator|Delimiter|ComplHint|"
-        r"Conceal|CursorLineFold|CursorLineSign|FoldColumn|SignColumn|LspCodeLens|LspCodeLensSeparator|"
-        rf"LspInlayHint|NvimInternalError) guifg={HEX} guibg={HEX}|highlight CursorLine guifg=NONE guibg={HEX}"
+        rf"highlight @?[A-Za-z]+ cterm=(?:NONE|bold|underline) gui=(?:NONE|bold|underline|undercurl) "
+        rf"guifg=(?:{HEX}|NONE) guibg=(?:{HEX}|NONE)(?: guisp={HEX})?"
     ),
     'helix/themes/kde-expressive.toml': rf'"[a-z.]+" = \{{ fg = "{HEX}", bg = "{HEX}" \}}',
     'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',
