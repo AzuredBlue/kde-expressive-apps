@@ -3,7 +3,7 @@
 Recolors Zed, kitty, VS Code, OBS Studio and 34 other apps to match your Plasma wallpaper.
 It needs [KDE Expressive](https://github.com/AzuredBlue/kde-expressive), which picks the colors.
 
-![Heroic, Sublime Text, ghostwriter, Meld, Yazi and Neovim with one purple wallpaper, each half dark and half light](previews/apps.png)
+![Six open apps change color with the wallpaper](previews/live.webp)
 
 ## Install
 
