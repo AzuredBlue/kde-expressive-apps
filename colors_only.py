@@ -85,7 +85,7 @@ def validate(output, result, manual=False):
             return
     elif output == 'config/fzf/kde-expressive':
         item = rf'[a-z-]+\+?:{HEX}'
-        if re.fullmatch(rf'--color={item}(?:,{item})*\n?', result):
+        if re.fullmatch(rf'--color=(?:dark|light),{item}(?:,{item})*\n?', result):
             return
     elif output.endswith('.css'):
         # No CSS escapes, imports, external resources or arbitrary selectors.
