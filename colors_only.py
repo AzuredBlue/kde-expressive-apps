@@ -10,7 +10,23 @@ inactive_tab_foreground inactive_tab_background scrollbar_handle_color scrollbar
 """.split()) | {f'color{i}' for i in range(16)}
 
 
-def validate(output, result):
+def plain_colors(result):
+    name = r'[A-Za-z_][A-Za-z0-9_-]*'
+    section = rf'\[{name}(?:\.{name})*\]'
+    assignment = rf'({name})(?:[ \t]*=[ \t]*|[ \t]+)(["\']?){HEX}\2'
+    found = False
+    for raw in result.split('\n'):
+        line = raw.strip(' \t\r')
+        if not line or line.startswith(('#', ';')) or re.fullmatch(section, line):
+            continue
+        match = re.fullmatch(assignment, line)
+        if not match or match[1].lower() in {'include', 'import', 'source', 'exec', 'command', 'shell'}:
+            return False
+        found = True
+    return found
+
+
+def validate(output, result, manual=False):
     if pattern := LINES.get(output.removeprefix("config/")):
         if output.endswith(".toml"):
             tomllib.loads(result)
@@ -19,7 +35,13 @@ def validate(output, result):
         raise ValueError(f"{output}: unsupported color directive")
     if output.endswith('.json'):
         return  # structured theme data, checked separately
-    if output.endswith('.toml'):
+    if (manual and output.endswith(('.conf', '.ini', '.toml')) and
+            output not in ('config/kitty/kde-expressive.conf', 'config/alacritty/kde-expressive.toml')):
+        if output.endswith('.toml'):
+            tomllib.loads(result)
+        if plain_colors(result):
+            return
+    elif output.endswith('.toml'):
         data = tomllib.loads(result)
         if set(data) == {'colors'} and data['colors'] and all(
             group in ('primary', 'cursor', 'selection', 'normal', 'bright', 'dim', 'vi_mode_cursor')

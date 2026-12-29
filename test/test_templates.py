@@ -39,3 +39,17 @@ class Templates(unittest.TestCase):
                 template.write_text(template.read_text().rstrip() + (' ' if key == 'fzf' else '\n') + extra)
                 with self.assertRaises(ValueError):
                     catalog.render(folder, catalog.read_app(folder), palette)
+
+    def test_manual_color_files(self):
+        from colors_only import validate
+        examples = {
+            'config/dunst/dunstrc.d/90-kde-expressive.conf': '# frame\n[global]\nframe_color = "#aabbcc"',
+            'config/starship/kde-expressive.toml': "[palettes.kde]\nprimary = '#aabbcc'",
+            'config/example/kde-expressive.ini': '; palette\n\n[ui]\ntext #aabbcc',
+        }
+        for output, example in examples.items():
+            validate(output, example, manual=True)
+            for extra in ('command = "sh"', 'include "#aabbcc"', 'include = "#aabbcc"',
+                          'text = "#aabbcc" extra', 'text = "#aabbcc" ; run'):
+                with self.subTest(output=output, extra=extra), self.assertRaises(ValueError):
+                    validate(output, example + '\n' + extra, manual=True)

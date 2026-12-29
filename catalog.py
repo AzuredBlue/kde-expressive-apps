@@ -192,5 +192,5 @@ def render(folder, app, palette):
                     set(parsed['contributes']) == {'themes'} and
                     all(t['path'] == './package.json' for t in parsed['contributes']['themes']),
                     "only self-contained color themes are supported")
-    colors_only.validate(app['output'], result)
+    colors_only.validate(app['output'], result, manual=app['activation'] == 'manual')
     return result

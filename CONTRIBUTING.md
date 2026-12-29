@@ -30,3 +30,14 @@ For apps that load themes as commands, `preset` selects a fixed directive from `
 The app ID, settings file and theme path must match. Review new selectors and full-line patterns
 in `colors_only.py` separately. Reject extra commands, separators, imports and arbitrary options.
 Add a hostile example to `test/test_templates.py` for each new format.
+
+## When a folder is enough
+
+Use `activation = "manual"` and give the user one selection step for standalone JSON themes
+or plain color files ending in `.conf`, `.ini` or `.toml`. No Python changes are needed.
+Plain files accept blank lines, whole-line comments, sections such as `[palettes.kde]`, and
+one six-digit hex color per key, such as `frame_color = "#aabbcc"` or `foreground #aabbcc`.
+TOML must also parse as TOML. Bundled app formats keep their own restrictions.
+
+Reuse an existing settings method only for supported theme keys. A new automatic selector,
+executable format, or syntax beyond plain colors needs a separately reviewed preset or validator.
