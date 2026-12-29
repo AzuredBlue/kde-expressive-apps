@@ -149,7 +149,7 @@
     "editorBracketHighlight.foreground5": "{{colors.color6.default.hex}}",
     "editorBracketHighlight.foreground6": "{{colors.color2.default.hex}}",
     "terminal.ansiBlack": "{{colors.color0.default.hex}}",
-    "terminal.ansiBrightBlack": "{{colors.on_surface_variant.default.hex}}",
+    "terminal.ansiBrightBlack": "{{colors.color8.default.hex}}",
     "terminal.ansiRed": "{{colors.color1.default.hex}}",
     "terminal.ansiBrightRed": "{{colors.color9.default.hex}}",
     "terminal.ansiGreen": "{{colors.color2.default.hex}}",
@@ -162,7 +162,7 @@
     "terminal.ansiBrightMagenta": "{{colors.color13.default.hex}}",
     "terminal.ansiCyan": "{{colors.color6.default.hex}}",
     "terminal.ansiBrightCyan": "{{colors.color14.default.hex}}",
-    "terminal.ansiWhite": "{{colors.color7.default.hex}}",
+    "terminal.ansiWhite": "{{colors.color15.default.hex}}",
     "terminal.ansiBrightWhite": "{{colors.color15.default.hex}}"
   },
   "tokenColors": [

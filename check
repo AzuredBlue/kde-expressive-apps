@@ -14,6 +14,10 @@ home = tempfile.TemporaryDirectory()
 os.environ.update(HOME=home.name, XDG_CONFIG_HOME=home.name+'/config', XDG_DATA_HOME=home.name+'/data')
 from catalog import read_app, render, require, t3_palette
 
+# Programs use bright black both as faint text and behind white text, so it has to sit in between.
+FAINT = {frozenset(("color15", "color8")): 2.4}
+GREY = 3.3
+
 
 def luminance(value):
     rgb = [n / 255 for n in bytes.fromhex(value[1:])]
@@ -83,7 +87,8 @@ def check(folder):
         theme = render(folder, app, palette)
         if folder.name == 't3':
             colors = json.loads(t3_palette(palette))['colors']
-        samples = [(pair, [colors[k][mode]['color'] for k in pair], 4.5) for pair in pairs[mode]]
+        samples = [(pair, [colors[k][mode]['color'] for k in pair],
+                    FAINT.get(frozenset(pair), GREY if 'color8' in pair else 4.5)) for pair in pairs[mode]]
         if folder.name == 'zed':
             samples.extend(zed_pairs(theme))
         for pair, values, target in samples:

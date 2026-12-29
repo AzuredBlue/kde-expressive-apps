@@ -18,10 +18,10 @@ yellow = "{{colors.color3.default.hex}}"
 blue = "{{colors.color4.default.hex}}"
 magenta = "{{colors.color5.default.hex}}"
 cyan = "{{colors.color6.default.hex}}"
-white = "{{colors.color7.default.hex}}"
+white = "{{colors.color15.default.hex}}"
 
 [colors.bright]
-black = "{{colors.on_surface_variant.default.hex}}"
+black = "{{colors.color8.default.hex}}"
 red = "{{colors.color9.default.hex}}"
 green = "{{colors.color10.default.hex}}"
 yellow = "{{colors.color11.default.hex}}"

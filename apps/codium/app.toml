@@ -42,7 +42,6 @@ contrast = [
   ["on_secondary_container", "secondary_container"],
   ["color1", "surface"],
   ["color5", "surface"],
-  ["color7", "surface"],
   ["color9", "surface"],
   ["color10", "surface"],
   ["color11", "surface"],
@@ -50,6 +49,8 @@ contrast = [
   ["color13", "surface"],
   ["color14", "surface"],
   ["color15", "surface"],
+  ["color8", "surface"],
+  ["color15", "color8"],
 ]
 activation = "settings"
 register = true

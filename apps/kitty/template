@@ -21,8 +21,8 @@ color3 {{colors.color3.default.hex}}
 color4 {{colors.color4.default.hex}}
 color5 {{colors.color5.default.hex}}
 color6 {{colors.color6.default.hex}}
-color7 {{colors.color7.default.hex}}
-color8 {{colors.on_surface_variant.default.hex}}
+color7 {{colors.color15.default.hex}}
+color8 {{colors.color8.default.hex}}
 color9 {{colors.color9.default.hex}}
 color10 {{colors.color10.default.hex}}
 color11 {{colors.color11.default.hex}}
