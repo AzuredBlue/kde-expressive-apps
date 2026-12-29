@@ -21,6 +21,7 @@ highlight Operator guifg={{colors.on_surface.default.hex}} guibg={{colors.surfac
 highlight Delimiter guifg={{colors.on_surface.default.hex}} guibg={{colors.surface.default.hex}}
 highlight ComplHint guifg={{colors.on_surface_variant.default.hex}} guibg={{colors.surface.default.hex}}
 highlight Conceal guifg={{colors.on_surface_variant.default.hex}} guibg={{colors.surface.default.hex}}
+highlight CursorLine guifg=NONE guibg={{colors.surface_container.default.hex}}
 highlight CursorLineFold guifg={{colors.on_surface_variant.default.hex}} guibg={{colors.surface.default.hex}}
 highlight CursorLineSign guifg={{colors.on_surface_variant.default.hex}} guibg={{colors.surface.default.hex}}
 highlight FoldColumn guifg={{colors.on_surface_variant.default.hex}} guibg={{colors.surface.default.hex}}

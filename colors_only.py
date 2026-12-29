@@ -125,7 +125,7 @@ LINES = {
         r"highlight (?:Normal|NormalFloat|LineNr|StatusLine|Visual|Search|Comment|String|Function|"
         r"Keyword|Statement|Type|Identifier|Constant|Special|PreProc|Operator|Delimiter|ComplHint|"
         r"Conceal|CursorLineFold|CursorLineSign|FoldColumn|SignColumn|LspCodeLens|LspCodeLensSeparator|"
-        rf"LspInlayHint|NvimInternalError) guifg={HEX} guibg={HEX}"
+        rf"LspInlayHint|NvimInternalError) guifg={HEX} guibg={HEX}|highlight CursorLine guifg=NONE guibg={HEX}"
     ),
     'helix/themes/kde-expressive.toml': rf'"[a-z.]+" = \{{ fg = "{HEX}", bg = "{HEX}" \}}',
     'tmux/kde-expressive.tmux': rf'set -g (?:status|message|window-status-current|mode|pane-border|pane-active-border)-style "fg={HEX},bg={HEX}"',

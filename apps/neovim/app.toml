@@ -13,6 +13,12 @@ contrast = [
   ["on_surface_variant", "surface"],
   ["on_surface", "surface"],
   ["primary", "surface"],
+  ["error", "surface_container"],
+  ["secondary", "surface_container"],
+  ["tertiary", "surface_container"],
+  ["on_surface_variant", "surface_container"],
+  ["on_surface", "surface_container"],
+  ["primary", "surface_container"],
   ["on_primary", "primary"],
   ["on_secondary_container", "secondary_container"],
 ]
