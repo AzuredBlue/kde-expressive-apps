@@ -1,5 +1,6 @@
 """Regression cases for losing edits during removal or interruption."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -146,9 +147,11 @@ class Edits(unittest.TestCase):
         file = self.root / 'tana/user.json'
         file.parent.mkdir()
         file.write_text('{"settings":{"theme_seed":1}}')
+        os.utime(file, ns=(123456000, 987654000))
         with patch('accents.CONFIG', self.root), patch.dict('os.environ', XDG_CACHE_HOME=str(self.root)), \
                 patch('accents.running', return_value=False) as busy:
             manage.update(folder, app, '', setup=True)
+            self.assertEqual((file.stat().st_atime_ns, file.stat().st_mtime_ns), (123456000, 987654000))
             self.assertEqual(json.loads(file.read_text())['settings']['theme_seed'], 0x112233)
             busy.return_value = True
             manage.update(folder, app, '')
@@ -159,3 +162,13 @@ class Edits(unittest.TestCase):
             manage.update(folder, app, '')
             manage.disable(folder, manage.load(folder))
             self.assertEqual(file.read_text(), chosen)
+
+    @patch('accents.request')
+    def test_partial_kisetsu_updates(self, request):
+        folder = catalog.HERE / 'apps/kisetsu'
+        request.return_value = {'accent_color': '#eeeeee', 'volume': 50}
+        manage.update(folder, catalog.read_app(folder), '', setup=True)
+        self.assertEqual(json.loads(request.call_args.args[0]), {'accent_color': '#112233'})
+        request.return_value['accent_color'] = '#112233'
+        manage.disable(folder, manage.load(folder))
+        self.assertEqual(json.loads(request.call_args.args[0]), {'accent_color': '#eeeeee'})

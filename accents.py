@@ -40,8 +40,7 @@ def apply(folder, state, color, save):
         if current != desired.lower():
             state.update(previous=current, last=desired.lower())
             save()
-            data['accent_color'] = desired
-            request(json.dumps(data))
+            request(json.dumps({'accent_color': desired}))
         state.update(last=desired.lower())
         state.pop('previous', None)
         return
@@ -61,6 +60,7 @@ def apply(folder, state, color, save):
             continue
         require(not file.is_symlink(), f'keeping symlink {file}')
         check_file(file)
+        stat = file.stat()
         text = read(file)
         current = json_object(text, keys)[3]
         entry = state.setdefault('values', {}).get(file.name)
@@ -82,12 +82,12 @@ def apply(folder, state, color, save):
                     undo['insert'] = undo['insert'].replace(str(entry['last']), str(seed))
             state['values'][file.name] = dict(last=seed, previous=current, undo=undo)
         if text != after:
-            changes.append((file, text, after))
+            changes.append((file, text, after, (stat.st_atime_ns, stat.st_mtime_ns)))
     if not removing:
         state['last'] = seed
         save()
-    for file, text, after in changes:
+    for file, text, after, times in changes:
         require(read(file) == text and not running({'close': ['tana']}), 'tana changed during update')
-        write(file, after)
+        write(file, after, times=times)
     for entry in state.get('values', {}).values():
         entry.pop('previous', None)

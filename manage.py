@@ -17,7 +17,7 @@ def read(file):
     return file.read_bytes().decode() if file.exists() else ''
 
 
-def write(file, text, exclusive=False):
+def write(file, text, exclusive=False, times=None):
     file.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=file.parent, delete=False) as handle:
         temp = Path(handle.name)
@@ -26,6 +26,8 @@ def write(file, text, exclusive=False):
                 os.fchmod(handle.fileno(), stat.S_IMODE(file.stat().st_mode))
             handle.write(text.encode())
             handle.flush()
+            if times:
+                os.utime(handle.fileno(), ns=times)
             os.fsync(handle.fileno())
             if exclusive:
                 os.link(temp, file)
