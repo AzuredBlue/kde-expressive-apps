@@ -176,6 +176,8 @@ def main():
             print("No supported apps detected. The watcher will still process your matugen config.")
         if not PALETTE.is_file():
             sys.exit(f"Run KDE Expressive first. Missing {PALETTE}")
+        if 'colors' not in json.loads(PALETTE.read_text()):
+            sys.exit("Update KDE Expressive first, then run its install.sh again.")
         selected = curses.wrapper(menu, rows) if rows else set()
         units(True)
     if action == 'uninstall':

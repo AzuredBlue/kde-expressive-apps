@@ -176,7 +176,7 @@ It updates with your wallpaper from then on. Only use matugen configs you trust,
 
 ## How it works
 
-KDE Expressive saves your wallpaper colors in `~/.local/share/kde-expressive/matugen.json`. A small systemd
+KDE Expressive saves your wallpaper colors in `~/.local/share/kde-expressive/colors.json`. A small systemd
 service notices when that file changes and updates the apps you picked. It remembers what it changed in
 `~/.local/share/kde-expressive-apps/choices`, so do not delete that folder before you uninstall.
 

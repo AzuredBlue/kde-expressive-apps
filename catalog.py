@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
 DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
 STATE = DATA / "kde-expressive-apps"
-PALETTE = DATA / "kde-expressive/matugen.json"
+PALETTE = DATA / "kde-expressive/colors.json"
 CUSTOM = CONFIG / "kde-expressive/config.toml"
 ROOTS = {"config": CONFIG, "data": DATA}
 
