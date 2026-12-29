@@ -13,6 +13,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from catalog import CONFIG, CUSTOM, HERE, PALETTE, STATE, detected, matugen, path, processes, read_app, running
 from manage import JOURNALS, conflict, disable, load, read, register, update, write
+from overrides import Hidden
 
 APPS = HERE / 'apps'
 NAME = 'kde-expressive-apps'
@@ -220,7 +221,7 @@ def main():
             except ERRORS as error:
                 failed = True
                 print(f"{folder.name}: {error}", file=sys.stderr)
-                if action == 'install' and folder.is_dir():
+                if action == 'install' and folder.is_dir() and not isinstance(error, Hidden):
                     try:
                         print(read_app(folder)['manual'], file=sys.stderr)
                     except ERRORS:

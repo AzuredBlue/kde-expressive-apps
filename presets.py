@@ -20,28 +20,6 @@ PRESETS = {
 }
 
 
-def check_overrides(text, key):
-    """Do not promise a complete theme when the main config also defines colors."""
-    if key not in ('ghostty', 'foot', 'fuzzel'):
-        return
-    section = ''
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line.startswith('['):
-            section = line.partition(']')[0][1:].strip().lower()
-        name, sep, _ = line.partition('=')
-        name = name.strip().lower()
-        if not sep or line.startswith(('#', ';')):
-            continue
-        if key == 'ghostty':
-            conflict = name in ('background', 'foreground', 'cursor-color', 'palette',
-                                'selection-foreground', 'selection-background')
-        else:
-            conflict = section in ('colors', 'colors-light', 'colors-dark')
-        if conflict:
-            raise ValueError(f'comment out the explicit {name} setting in {key} before enabling the theme')
-
-
 def edit_preset(text, key, output, undo):
     _, _, line, pattern = PRESETS[key]
     if '{output}' in line and not re.fullmatch(r'[ /\w.+@-]+', output):

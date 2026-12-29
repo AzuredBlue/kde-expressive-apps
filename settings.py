@@ -2,7 +2,7 @@
 import json
 import re
 import tomllib
-from presets import check_overrides, edit_preset
+from presets import edit_preset
 
 
 def unique(items):
@@ -224,8 +224,6 @@ def toml_edit(text, key, value, undo):
 def edit(text, spec, undo=None):
     method, key, value = (spec[k] for k in ('method', 'key', 'value'))
     if method == 'preset':
-        if undo is None:
-            check_overrides(text, key)
         if key == 'yazi':
             tomllib.loads(text)
             changes = {}

@@ -9,6 +9,7 @@ from unittest.mock import patch
 import catalog
 import live
 import manage
+from overrides import Hidden
 from settings import edit
 
 
@@ -322,19 +323,77 @@ class Edits(unittest.TestCase):
         self.assertEqual(json.loads(tui.read_text())['theme'], 'kde-expressive')
         self.assertFalse(cli.exists())
 
-    def test_explicit_colors_are_kept(self):
-        for key, text in [('foot', '[colors-dark]\nbackground=ff0000'),
-                          ('foot', '[colors-light]\nregular1=ffee11'),
-                          ('fuzzel', '[colors]\nbackground=ff0000ff'),
-                          ('ghostty', 'background = #ff0000')]:
-            with self.subTest(key=key):
-                spec = dict(method='preset', key=key, value='/tmp/example')
-                with self.assertRaisesRegex(ValueError, 'explicit'):
-                    edit(text, spec)
-                initial = '# example\n'
-                active, undo = edit(initial, spec)
-                restored, _ = edit(active + text, spec, undo)
-                self.assertIn(text, restored)
+    def test_settings_that_hide_a_theme(self):
+        (self.root / 'own.conf').write_text('; mine\nbackground = #ff0000\n[colors-dark]\nbackground=ff0000\n')
+        (self.root / 'theme.conf').write_text('theme = Nord\n')
+        (self.root / 'keys.conf').write_text('font-size = 12\n[key-bindings]\nnoop=none\n')
+        (self.root / 'loop.conf').write_text(f'config-file = "{self.root}/loop.conf"\ninclude={self.root}/loop.conf\n')
+        cases = {
+            'alacritty': (['[colors.primary]\nbackground="#ff0000"', 'colors.normal = {red="#ff0000"}'], 'colors.',
+                          ['# [colors.primary]', '[colors]\ntransparent_background_colors=true',
+                           '[colors.footer_bar]\nbackground="#ff0000"']),
+            'codium': (['{"window.autoDetectColorScheme": true}'], 'autoDetectColorScheme',
+                       ['{// "window.autoDetectColorScheme": true\n}', '{"window.autoDetectColorScheme": false}',
+                        '{"window.autoDetectHighContrast": true}']),
+            'foot': (['[colors-dark]\nbackground=ff0000', '[colors-light]\nregular1=ffee11',
+                      f'include={self.root}/own.conf'], 'background|regular1',
+                     ['[colors-dark]\n# background=ff0000', f'include={self.root}/keys.conf',
+                      f'# include={self.root}/own.conf', f'include={self.root}/loop.conf']),
+            'fuzzel': (['[colors]\nbackground=ff0000ff'], 'background', ['[border]\nwidth=1']),
+            'ghostty': (['background = #ff0000', 'config-file = ?"../own.conf"', 'config-file = ../theme.conf'],
+                        r'(background|theme) \(line [12]\)',
+                        ['background-opacity = 0.9', 'config-file = ../keys.conf', 'config-file = ?../missing.conf',
+                         '# background = #ff0000', 'theme = Nord', 'config-file = ../loop.conf']),
+            'helix': (['theme = {dark = "a", light = "b"}', '[theme]\ndark = "a"\nlight = "b"'], 'dark and a light',
+                      ['theme = "nord"', '# theme = {dark = "a", light = "b"}']),
+            'wezterm': (['local config = {}\nconfig.colors = {background = "red"}\nreturn config'],
+                        r'config.colors \(line 2\)',
+                        ['local config = {}\n-- config.colors = {}\nconfig.color_schemes = {}\nreturn config',
+                         '--[[\nconfig.colors = {}\n]]\nlocal config = {}\nreturn config']),
+            'zellij': (['theme_dark "a"\ntheme_light "b"'], 'theme_dark and theme_light',
+                       ['theme_dark "a"', '// theme_dark "a"\n// theme_light "b"']),
+        }
+        cases['vscode'] = cases['codium']
+        for name, (hiding, message, harmless) in cases.items():
+            folder = catalog.HERE / 'apps' / name
+            app = catalog.read_app(folder)
+            file = catalog.path(app['settings'][0]['file'], settings=True)
+            file.parent.mkdir(parents=True, exist_ok=True)
+            for text in hiding:
+                with self.subTest(app=name, hiding=text):
+                    file.write_text(text)
+                    with self.assertRaisesRegex(Hidden, message):
+                        manage.update(folder, app, '', setup=True)
+                    self.assertEqual(file.read_text(), text)
+                    self.assertFalse(catalog.path(app['output']).exists() or manage.load(folder))
+            for text in harmless:
+                with self.subTest(app=name, harmless=text):
+                    file.write_text(text)
+                    manage.update(folder, app, '', setup=True)
+                    file.write_text(file.read_text() + '\n')
+                    # Already on: a setting added later never blocks a rerun or turning off.
+                    with patch('manage.check_overrides', side_effect=Hidden('x', 'y')):
+                        manage.update(folder, app, '', setup=True)
+                        manage.disable(folder, manage.load(folder))
+                    self.assertEqual(file.read_text().rstrip(), text)
+
+    def test_kitty_theme_files_hide_the_theme(self):
+        folder = catalog.HERE / 'apps/kitty'
+        app = catalog.read_app(folder)
+        file = self.root / 'kitty/kitty.conf'
+        file.parent.mkdir()
+        file.write_text('include current-theme.conf\n')
+        file.with_name('dark-theme.conf').touch()  # not a file kitty loads by itself
+        auto = file.with_name('light-theme.auto.conf')
+        manage.update(folder, app, '', setup=True)
+        auto.touch()
+        manage.update(folder, app, '', setup=True)
+        manage.disable(folder, manage.load(folder))
+        self.assertEqual(file.read_text(), 'include current-theme.conf\n')
+        with self.assertRaisesRegex(Hidden, 'light-theme.auto.conf'):
+            manage.update(folder, app, '', setup=True)
+        self.assertEqual(sorted(p.name for p in file.parent.iterdir()),
+                         ['dark-theme.conf', 'kitty.conf', 'light-theme.auto.conf'])
 
     def test_cava_theme_takes_precedence(self):
         spec = dict(method='preset', key='cava', value='kde-expressive')

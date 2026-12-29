@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from catalog import STATE, path, render, require, running
+from overrides import check_overrides
 from settings import edit
 
 JOURNALS = STATE / "choices"
@@ -81,7 +82,7 @@ def check_file(file):
                 info.st_mode & 0o200, f"cannot safely edit {file}")
 
 
-def prepare(app, output):
+def prepare(name, app, output):
     changes = []
     for spec in app.get('settings', []):
         spec = dict(spec, value=spec['value'].replace('{folder}', str(output.parent)))
@@ -107,6 +108,7 @@ def prepare(app, output):
                     'pick any theme once with /themes in OpenCode 2, then rerun install.sh')
         check_file(file)
         before = read(file)
+        check_overrides(name, link, before)
         after, undo = edit(before, spec)
         if before != after:
             record = dict(spec=spec, target=str(file), undo=undo, existed=file.exists())
@@ -183,7 +185,7 @@ def update(folder, app, palette, setup=False):
     changes = []
     if not state:
         require(not running(app), "close the app and rerun install.sh")
-        changes = prepare(app, output)
+        changes = prepare(folder.name, app, output)
         directories = set()
         for name in [app['output'], *(entry[0]['spec']['file'] for entry in changes)]:
             parent = Path(name).parent
