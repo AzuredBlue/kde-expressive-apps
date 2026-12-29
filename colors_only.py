@@ -105,17 +105,6 @@ def validate(output, result, manual=False):
 
 # Full lines only. These files double as app configuration or editor commands.
 LINES = {
-    'fish/themes/kde-expressive.theme': (
-        r'fish_color_(?:normal|param|host|autosuggestion|comment|command|keyword|cwd|user|history_current|'
-        r'error|status|cwd_root|cancel|escape|operator|host_remote|redirection|option|end|quote) [a-fA-F0-9]{6}|'
-        r'fish_pager_color_(?:prefix|completion|description) [a-fA-F0-9]{6}|'
-        r'(?:fish_color_(?:selection|search_match)|fish_pager_color_(?:progress|selected_(?:prefix|completion|description))) '
-        r'[a-fA-F0-9]{6} --background=[a-fA-F0-9]{6}|fish_pager_color_selected_background --background=[a-fA-F0-9]{6}'
-    ),
-    'eza/theme.yml': (
-        r'(?:filekinds|perms|size|users|links|git|git_repo|file_type):|'
-        rf'(?:  )?[a-z_]+: \{{foreground: "{HEX}", is_dimmed: false\}}'
-    ),
     'wezterm/colors/kde-expressive.toml': rf'\[colors\]|(?:foreground|background|cursor_bg|cursor_fg|cursor_border|selection_fg|selection_bg) = "{HEX}"|(?:ansi|brights) = \["{HEX}"(?:, "{HEX}"){{7}}\]',
     'yazi/flavors/kde-expressive.yazi/flavor.toml': rf'\[(?:app|mgr|indicator|mode|tabs|filetype)\]|rules = \[\{{ url = "\*/", fg = "{HEX}" \}}, \{{ url = "\*", fg = "{HEX}" \}}\]|(?:overall|cwd|border_style|current|parent|normal_main|normal_alt|active|inactive) = \{{ fg = "{HEX}"(?:, bg = "{HEX}")? \}}',
     'ghostty/themes/kde-expressive': rf'(?:(?:foreground|background|cursor-color|selection-foreground|selection-background) = |palette = (?:[0-9]|1[0-5])=){HEX}',

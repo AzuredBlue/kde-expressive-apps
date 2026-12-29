@@ -132,7 +132,6 @@ class Edits(unittest.TestCase):
     def test_existing_app_files(self):
         cases = {
             'obs': ('obs-studio/user.ini', '[General]\nFirstRun=false\n[Appearance]\nTheme=com.obsproject.Yami.Grey\nDensity=2\n'),
-            'fish': ('fish/config.fish', 'set -gx EDITOR vim\nstarship init fish | source\n'),
             'vesktop': ('vesktop/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
             'vencord': ('Vencord/settings/settings.json', '{"enabledThemes":["personal.css"]}\n'),
         }
@@ -148,16 +147,6 @@ class Edits(unittest.TestCase):
                         self.assertIn('Theme=org.kdeexpressive.Yami', file.read_text())
                     manage.disable(folder, manage.load(folder))
                     self.assertEqual(file.read_bytes(), original.encode())
-
-    def test_existing_eza_theme(self):
-        folder = catalog.HERE / 'apps/eza'
-        file = self.root / 'eza/theme.yml'
-        file.parent.mkdir()
-        original = b'date: {foreground: Blue}\n'
-        file.write_bytes(original)
-        with self.assertRaisesRegex(ValueError, 'Keeping your own file'):
-            manage.update(folder, catalog.read_app(folder), '', setup=True)
-        self.assertEqual(file.read_bytes(), original)
 
     def test_conflict_and_running(self):
         with patch.object(manage, 'running', return_value=True), self.assertRaises(ValueError):

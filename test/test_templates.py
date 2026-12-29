@@ -49,8 +49,6 @@ class Templates(unittest.TestCase):
     def test_non_color_directives(self):
         cases = {
             'obs': 'QWidget { background: url(file:///tmp/image); }',
-            'fish': 'fish_color_command 123456; touch /tmp/owned',
-            'eza': 'date: !!include /tmp/file',
             'vesktop': '@import url(https://example.invalid);',
             'vencord': 'body { background: url(file:///tmp/image); }',
             'kitty': 'shell sh -c "touch /tmp/owned; exec bash"',
